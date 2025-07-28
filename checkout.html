@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evenizers - Checkout</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="global.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#f9a8d4',
+                        'primary-dark': '#ec4899',
+                        'primary-light': '#fce7f3',
+                        'accent': '#a78bfa',
+                        'background': '#fff1f2',
+                        'surface': '#ffffff',
+                        'surface-hover': '#fef2f2',
+                        'text-primary': '#2d3748',
+                        'text-secondary': '#6b7280',
+                        'text-tertiary': '#9ca3af',
+                        'text-inverse': '#ffffff',
+                        'border': '#e5e7eb',
+                        'border-hover': '#d1d5db',
+                        'divider': '#f3e8ff',
+                        'success': '#34d399',
+                        'warning': '#fb923c',
+                        'error': '#f87171',
+                    },
+                    backgroundImage: {
+                        'gradient-primary': 'linear-gradient(135deg, #f9a8d4 0%, #f472b6 100%)',
+                        'gradient-surface': 'linear-gradient(135deg, #ffffff 0%, #fef2f2 100%)',
+                        'gradient-accent': 'linear-gradient(135deg, #a78bfa 0%, #c084fc 100%)',
+                    },
+                    borderRadius: {
+                        'sm': '6px',
+                        'md': '10px',
+                        'lg': '16px',
+                        'xl': '24px',
+                    },
+                    boxShadow: {
+                        'sm': '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
+                        'md': '0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -1px rgba(0, 0, 0, 0.04)',
+                        'lg': '0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.03)',
+                        'xl': '0 20px 25px -5px rgba(0, 0, 0, 0.08), 0 10px 10px -5px rgba(0, 0, 0, 0.03)',
+                        'brand': '0 10px 15px -3px rgba(249, 168, 212, 0.2), 0 4px 6px -2px rgba(249, 168, 212, 0.1)',
+                    },
+                    fontFamily: {
+                        'inter': ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+                    },
+                },
+            },
+        };
+    </script>
+</head>
+<body class="bg-background font-inter text-text-primary antialiased">
+    <header class="bg-surface backdrop-blur-md border-b border-border sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-4 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex justify-between items-center w-full sm:w-auto">
+                <a href="index.html" class="text-2xl sm:text-3xl font-extrabold text-primary transition-transform hover:scale-102">Evenizers</a>
+                <button id="menu-toggle" class="sm:hidden text-2xl text-text-primary focus:outline-none">☰</button>
+            </div>
+            <div class="hidden sm:flex flex-col sm:flex-row items-center w-full sm:w-auto gap-4 sm:gap-6">
+                <div class="flex flex-col sm:flex-row items-center w-full sm:max-w-[600px] bg-surface border border-border rounded-lg shadow-sm focus-within:border-primary focus-within:shadow-brand">
+                    <div class="flex items-center bg-surface-hover px-3 py-2 sm:px-4 sm:py-3 border-r border-border min-w-[120px] sm:min-w-[140px]">
+                        <span class="mr-2 text-sm sm:text-base">📍</span>
+                        <select id="city-selector" class="bg-transparent border-none text-xs sm:text-sm font-medium text-text-secondary focus:outline-none cursor-pointer w-full"></select>
+                    </div>
+                    <input type="text" class="flex-1 px-3 py-2 sm:px-4 sm:py-3 border-none text-sm sm:text-base bg-transparent placeholder-text-tertiary focus:outline-none" placeholder='Search "Birthday"'>
+                    <button class="bg-gradient-primary text-text-inverse px-4 py-2 sm:px-6 sm:py-3 font-semibold text-xs sm:text-sm hover:shadow-lg transition-all relative overflow-hidden">
+                        <span class="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full hover:translate-x-full transition-transform duration-500"></span>
+                        🔍
+                    </button>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-3 sm:gap-4 w-full sm:w-auto">
+                    <a href="cart.html" class="flex items-center justify-center gap-2 px-4 py-2 sm:px-6 sm:py-3 rounded-[10px] text-xs sm:text-sm font-semibold text-text-primary bg-surface-hover border border-border hover:bg-surface hover:border-border-hover hover:shadow-md transition-all">🛒 Cart</a>
+                    <a href="auth.html" class="flex items-center justify-center gap-2 px-4 py-2 sm:px-6 sm:py-3 rounded-[10px] text-xs sm:text-sm font-semibold text-text-inverse bg-gradient-primary shadow-sm hover:shadow-brand transition-all">👤 Account</a>
+                </div>
+            </div>
+        </div>
+        <nav id="nav-menu" class="hidden bg-surface border-t border-border py-3 sm:py-5">
+            <ul id="nav-items" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 flex flex-col sm:flex-row justify-center gap-4 sm:gap-8 text-sm sm:text-[15px] font-medium"></ul>
+        </nav>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-12 sm:py-20">
+        <section class="bg-surface rounded-[16px] shadow-md p-6 sm:p-8">
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-text-primary text-center mb-4">Checkout</h1>
+            <p class="text-base sm:text-lg text-text-secondary text-center mb-6">Complete your order</p>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-8">
+                <div class="space-y-4">
+                    <h2 class="text-xl sm:text-2xl font-bold text-text-primary mb-4">Shipping Information</h2>
+                    <div>
+                        <label class="block text-text-primary font-medium mb-1 text-sm sm:text-base">Full Name</label>
+                        <input type="text" id="full-name" class="w-full px-3 py-2 sm:px-5 sm:py-4 border border-border rounded-[10px] bg-surface text-text-primary focus:outline-none focus:border-primary focus:shadow-[0_0_0_3px_rgba(249,168,212,0.1)] placeholder-text-tertiary text-sm sm:text-base" placeholder="Enter your full name">
+                    </div>
+                    <div>
+                        <label class="block text-text-primary font-medium mb-1 text-sm sm:text-base">Address</label>
+                        <input type="text" id="address" class="w-full px-3 py-2 sm:px-5 sm:py-4 border border-border rounded-[10px] bg-surface text-text-primary focus:outline-none focus:border-primary focus:shadow-[0_0_0_3px_rgba(249,168,212,0.1)] placeholder-text-tertiary text-sm sm:text-base" placeholder="Enter your address">
+                    </div>
+                    <div>
+                        <label class="block text-text-primary font-medium mb-1 text-sm sm:text-base">City</label>
+                        <input type="text" id="city" class="w-full px-3 py-2 sm:px-5 sm:py-4 border border-border rounded-[10px] bg-surface text-text-primary focus:outline-none focus:border-primary focus:shadow-[0_0_0_3px_rgba(249,168,212,0.1)] placeholder-text-tertiary text-sm sm:text-base" placeholder="Enter your city">
+                    </div>
+                    <div>
+                        <label class="block text-text-primary font-medium mb-1 text-sm sm:text-base">Phone Number</label>
+                        <input type="tel" id="phone" class="w-full px-3 py-2 sm:px-5 sm:py-4 border border-border rounded-[10px] bg-surface text-text-primary focus:outline-none focus:border-primary focus:shadow-[0_0_0_3px_rgba(249,168,212,0.1)] placeholder-text-tertiary text-sm sm:text-base" placeholder="Enter your phone number">
+                    </div>
+                </div>
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-text-primary mb-4">Order Summary</h2>
+                    <div id="cart-items" class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-8"></div>
+                    <div class="mt-6 flex flex-col sm:flex-row justify-between items-center gap-4">
+                        <h3 class="text-lg sm:text-xl font-bold text-text-primary">Total: ₹<span id="cart-total">0</span></h3>
+                        <button id="place-order-btn" class="bg-gradient-primary text-text-inverse py-3 sm:py-3.5 px-4 sm:px-6 rounded-[16px] font-semibold text-sm sm:text-base hover:shadow-brand relative overflow-hidden before:content-[''] before:absolute before:inset-0 before:bg-gradient-to-r before:from-transparent before:via-white/20 before:to-transparent before:-translate-x-full hover:before:translate-x-full before:transition-transform before:duration-500">Place Order</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-gradient-surface py-12 sm:py-20 border-t border-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-8 sm:gap-16">
+            <div>
+                <h3 class="text-xl sm:text-2xl font-extrabold text-primary mb-5">Evenizers</h3>
+                <p class="text-sm sm:text-base text-text-secondary max-w-[280px] mb-6">Make It Memorable</p>
+            </div>
+            <div>
+                <h3 class="text-lg sm:text-xl font-bold text-text-primary mb-6 sm:mb-8">Important Links</h3>
+                <ul class="space-y-3 sm:space-y-4">
+                    <li><a href="#" class="text-sm sm:text-base text-text-secondary hover:text-primary hover:translate-x-1 transition-all">Terms & Conditions</a></li>
+                    <li><a href="#" class="text-sm sm:text-base text-text-secondary hover:text-primary hover:translate-x-1 transition-all">Return & Refund</a></li>
+                    <li><a href="#" class="text-sm sm:text-base text-text-secondary hover:text-primary hover:translate-x-1 transition-all">About Us</a></li>
+                    <li><a href="#" class="text-sm sm:text-base text-text-secondary hover:text-primary hover:translate-x-1 transition-all">Disclaimer</a></li>
+                </ul>
+            </div>
+            <div>
+                <h3 class="text-lg sm:text-xl font-bold text-text-primary mb-6 sm:mb-8">Top Categories</h3>
+                <ul id="footer-categories" class="grid grid-cols-2 gap-3 sm:gap-4"></ul>
+            </div>
+            <div>
+                <h3 class="text-lg sm:text-xl font-bold text-text-primary mb-6 sm:mb-8">Top Cities</h3>
+                <ul id="footer-cities" class="grid grid-cols-2 gap-3 sm:gap-4"></ul>
+            </div>
+            <div>
+                <h3 class="text-lg sm:text-xl font-bold text-text-primary mb-6 sm:mb-8">Info</h3>
+                <ul class="space-y-3 sm:space-y-4">
+                    <li><a href="#" class="text-sm sm:text-base text-text-secondary hover:text-primary hover:translate-x-1 transition-all">Contact Us</a></li>
+                    <li><a href="#" class="text-sm sm:text-base text-text-secondary hover:text-primary hover:translate-x-1 transition-all">Privacy Policy</a></li>
+                    <li><a href="#" class="text-sm sm:text-base text-text-secondary hover:text-primary hover:translate-x-1 transition-all">Sitemap</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="mt-8 sm:mt-16 border-t border-border pt-8 sm:pt-10 text-center text-xs sm:text-[15px] text-text-tertiary">
+            <p>&copy; 2025 Evenizers. All rights reserved. | Making your moments memorable since 2020</p>
+        </div>
+    </footer>
+
+    <script>
+        async function fetchData(url, options = {}) {
+            try {
+                const response = await fetch(url, options);
+                if (!response.ok) throw new Error('Network response was not ok');
+                return await response.json();
+            } catch (error) {
+                console.error('Fetch error:', error);
+                return [];
+            }
+        }
+
+        async function loadCategories() {
+            const categories = await fetchData('http://localhost:3000/api/categories');
+            const navItems = document.getElementById('nav-items');
+            const footerCategories = document.getElementById('footer-categories');
+
+            navItems.innerHTML = categories.map(category => `
+                <li><a href="index.html#${category.id}" class="text-text-secondary hover:text-primary relative after:absolute after:bottom-0 after:left-1/2 after:-translate-x-1/2 after:w-0 after:h-[3px] after:bg-gradient-primary after:rounded after:transition-all hover:after:w-full">${category.name}</a></li>
+            `).join('');
+
+            footerCategories.innerHTML = categories.map(category => `
+                <li><a href="index.html#${category.id}" class="text-sm sm:text-base text-text-secondary hover:text-primary hover:translate-x-1 transition-all">${category.name}</a></li>
+            `).join('');
+        }
+
+        async function loadCities() {
+            const cities = await fetchData('http://localhost:3000/api/cities');
+            const citySelector = document.getElementById('city-selector');
+            const footerCities = document.getElementById('footer-cities');
+
+            citySelector.innerHTML = cities.map(city => `
+                <option>${city.name}</option>
+            `).join('');
+
+            footerCities.innerHTML = cities.map(city => `
+                <li><a href="#" class="text-sm sm:text-base text-text-secondary hover:text-primary hover:translate-x-1 transition-all">${city.name}</a></li>
+            `).join('');
+        }
+
+        async function loadCart() {
+            const cartItems = document.getElementById('cart-items');
+            const cartTotal = document.getElementById('cart-total');
+            const userId = localStorage.getItem('userId');
+            if (!userId) {
+                cartItems.innerHTML = '<p class="text-text-secondary text-center col-span-2">Please log in to view your cart.</p>';
+                return;
+            }
+            const cart = await fetchData(`http://localhost:3000/api/cart?userId=${userId}`);
+            if (cart.items.length === 0) {
+                cartItems.innerHTML = '<p class="text-text-secondary text-center col-span-2">Your cart is empty.</p>';
+                return;
+            }
+            const total = cart.items.reduce((sum, item) => sum + item.quantity * item.productId.currentPrice, 0);
+            cartItems.innerHTML = cart.items.map(item => `
+                <div class="bg-surface rounded-[24px] shadow-md border border-border hover:border-primary-light hover:shadow-xl hover:-translate-y-2 transition-all">
+                    <a href="product.html?id=${item.productId._id}">
+                        <img src="${item.productId.imageUrl}" alt="${item.productId.name}" class="w-full h-[200px] sm:h-[280px] object-cover relative overflow-hidden hover:scale-102 transition-transform after:content-[''] after:absolute after:inset-0 after:bg-gradient-to-br after:from-primary/20 after:to-primary-dark/10 after:opacity-0 hover:after:opacity-100" loading="lazy">
+                    </a>
+                    <div class="p-5 sm:p-7">
+                        <div class="text-base sm:text-[19px] font-semibold text-text-primary">${item.productId.name}</div>
+                        <div class="flex justify-between items-center mt-3 mb-4">
+                            <span class="text-xl sm:text-2xl font-bold text-primary">₹${item.productId.currentPrice}</span>
+                            <span class="text-sm sm:text-base text-text-tertiary line-through">₹${item.productId.originalPrice}</span>
+                        </div>
+                        <div class="flex items-center">
+                            <span class="bg-success text-text-inverse px-2 sm:px-3 py-1 sm:py-1.5 rounded-[6px] font-semibold text-xs sm:text-[13px] flex items-center gap-1 mr-2.5"><span>⭐</span>${item.productId.rating}</span>
+                            <span class="text-text-secondary font-medium text-xs sm:text-sm">(${item.productId.ratingCount})</span>
+                        </div>
+                        <div class="mt-2 text-sm sm:text-base text-text-secondary">Quantity: ${item.quantity}</div>
+                    </div>
+                </div>
+            `).join('');
+            cartTotal.textContent = total;
+        }
+
+        async function placeOrder() {
+            const userId = localStorage.getItem('userId');
+            if (!userId) {
+                alert('Please log in to place an order');
+                window.location.href = 'auth.html';
+                return;
+            }
+            const fullName = document.getElementById('full-name').value.trim();
+            const address = document.getElementById('address').value.trim();
+            const city = document.getElementById('city').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            if (!fullName || !address || !city || !phone) {
+                alert('Please fill in all shipping information');
+                return;
+            }
+            try {
+                const response = await fetch('http://localhost:3000/api/orders', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ userId, fullName, address, city, phone }),
+                });
+                if (response.ok) {
+                    alert('Order placed successfully!');
+                    window.location.href = 'index.html';
+                } else {
+                    const data = await response.json();
+                    alert(data.error);
+                }
+            } catch (error) {
+                console.error('Error placing order:', error);
+                alert('Error placing order');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            await Promise.all([loadCategories(), loadCities(), loadCart()]);
+            document.getElementById('place-order-btn').addEventListener('click', placeOrder);
+            const menuToggle = document.getElementById('menu-toggle');
+            const navMenu = document.getElementById('nav-menu');
+            menuToggle.addEventListener('click', () => {
+                const isHidden = navMenu.classList.contains('hidden');
+                navMenu.classList.toggle('hidden', !isHidden);
+                menuToggle.textContent = isHidden ? '✕' : '☰';
+            });
+        });
+    </script>
+</body>
+</html>

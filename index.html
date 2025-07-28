@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evenizers - Event Decoration</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="global.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#f9a8d4',
+                        'primary-dark': '#ec4899',
+                        'primary-light': '#fce7f3',
+                        'accent': '#a78bfa',
+                        'background': '#fff1f2',
+                        'surface': '#ffffff',
+                        'surface-hover': '#fef2f2',
+                        'text-primary': '#2d3748',
+                        'text-secondary': '#6b7280',
+                        'text-tertiary': '#9ca3af',
+                        'text-inverse': '#ffffff',
+                        'border': '#e5e7eb',
+                        'border-hover': '#d1d5db',
+                        'divider': '#f3e8ff',
+                        'success': '#34d399',
+                        'warning': '#fb923c',
+                        'error': '#f87171',
+                    },
+                    backgroundImage: {
+                        'gradient-primary': 'linear-gradient(135deg, #f9a8d4 0%, #f472b6 100%)',
+                        'gradient-surface': 'linear-gradient(135deg, #ffffff 0%, #fef2f2 100%)',
+                        'gradient-accent': 'linear-gradient(135deg, #a78bfa 0%, #c084fc 100%)',
+                    },
+                    borderRadius: {
+                        'sm': '6px',
+                        'md': '10px',
+                        'lg': '16px',
+                        'xl': '24px',
+                    },
+                    boxShadow: {
+                        'sm': '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
+                        'md': '0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -1px rgba(0, 0, 0, 0.04)',
+                        'lg': '0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0.03)',
+                        'xl': '0 20px 25px -5px rgba(0, 0, 0, 0.08), 0 10px 10px -5px rgba(0, 0, 0.03)',
+                        'brand': '0 10px 15px -3px rgba(249, 168, 212, 0.2), 0 4px 6px -2px rgba(249, 168, 212, 0.1)',
+                    },
+                    fontFamily: {
+                        'inter': ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+                    },
+                },
+            },
+        };
+    </script>
+</head>
+<body class="bg-background font-inter text-text-primary antialiased">
+    <header class="bg-surface backdrop-blur-md border-b border-border sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-4 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex justify-between items-center w-full sm:w-auto">
+                <a href="index.html" class="text-2xl sm:text-3xl font-extrabold text-primary transition-transform hover:scale-102">Evenizers</a>
+                <button id="menu-toggle" class="sm:hidden text-2xl text-text-primary focus:outline-none">☰</button>
+            </div>
+            <div class="hidden sm:flex flex-col sm:flex-row items-center w-full sm:w-auto gap-4 sm:gap-6">
+                <div class="flex flex-col sm:flex-row items-center w-full sm:max-w-[600px] bg-surface border border-border rounded-lg shadow-sm focus-within:border-primary focus-within:shadow-brand">
+                    <div class="flex items-center bg-surface-hover px-3 py-2 sm:px-4 sm:py-3 border-r border-border min-w-[120px] sm:min-w-[140px]">
+                        <span class="mr-2 text-sm sm:text-base">📍</span>
+                        <select id="city-selector" class="bg-transparent border-none text-xs sm:text-sm font-medium text-text-secondary focus:outline-none cursor-pointer w-full"></select>
+                    </div>
+                    <input type="text" class="flex-1 px-3 py-2 sm:px-4 sm:py-3 border-none text-sm sm:text-base bg-transparent placeholder-text-tertiary focus:outline-none" placeholder='Search "Birthday"'>
+                    <button class="bg-gradient-primary text-text-inverse px-4 py-2 sm:px-6 sm:py-3 font-semibold text-xs sm:text-sm hover:shadow-lg transition-all relative overflow-hidden">
+                        <span class="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full hover:translate-x-full transition-transform duration-500"></span>
+                        🔍
+                    </button>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-3 sm:gap-4 w-full sm:w-auto">
+                    <a href="cart.html" class="flex items-center justify-center gap-2 px-4 py-2 sm:px-6 sm:py-3 rounded-[10px] text-xs sm:text-sm font-semibold text-text-primary bg-surface-hover border border-border hover:bg-surface hover:border-border-hover hover:shadow-md transition-all">🛒 Cart</a>
+                    <a href="auth.html" class="flex items-center justify-center gap-2 px-4 py-2 sm:px-6 sm:py-3 rounded-[10px] text-xs sm:text-sm font-semibold text-text-inverse bg-gradient-primary shadow-sm hover:shadow-brand transition-all">👤 Account</a>
+                </div>
+            </div>
+        </div>
+        <nav id="nav-menu" class="hidden bg-surface border-t border-border py-3 sm:py-5">
+            <ul id="nav-items" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 flex flex-col sm:flex-row justify-center gap-4 sm:gap-8 text-sm sm:text-[15px] font-medium"></ul>
+        </nav>
+    </header>
+
+    <main id="content" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-12 sm:py-20"></main>
+
+    <section class="bg-gradient-surface py-12 sm:py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-text-primary text-center mb-4">Your City Our Service</h2>
+            <p class="text-lg sm:text-xl text-text-secondary text-center max-w-xl mx-auto mb-12 sm:mb-16">Trusted Decoration Partner</p>
+            <div id="cities-grid" class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-8"></div>
+        </div>
+    </section>
+
+    <section class="bg-gradient-surface py-12 sm:py-20 rounded-[24px]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-text-primary text-center mb-4">What Customers Say ✨</h2>
+            <div id="testimonials-grid" class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-4 sm:gap-8"></div>
+        </div>
+    </section>
+
+    <section class="bg-surface py-12 sm:py-20 rounded-[24px] shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-text-primary text-center mb-4">Let's Deck Up Your Home with Evenizers</h2>
+            <p class="text-base sm:text-lg text-text-secondary text-center max-w-3xl mx-auto mb-12 sm:mb-16">
+                Evenizers is a professional online event decoration and planning service offering high-quality balloon decorations, birthday setups, anniversary decor, and more.
+            </p>
+            <div id="services-grid" class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-4 sm:gap-8"></div>
+        </div>
+    </section>
+
+    <section class="py-12 sm:py-20">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-10">
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-text-primary text-center mb-4">Frequently Asked Questions</h2>
+            <p class="text-lg sm:text-xl text-text-secondary text-center max-w-xl mx-auto mb-12 sm:mb-16">Got questions? We've got answers!</p>
+            <div id="faq-items" class="space-y-4"></div>
+        </div>
+    </section>
+
+    <footer class="bg-gradient-surface py-12 sm:py-20 border-t border-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-8 sm:gap-16">
+            <div>
+                <h3 class="text-xl sm:text-2xl font-extrabold text-primary mb-5">Evenizers</h3>
+                <p class="text-sm sm:text-base text-text-secondary max-w-[280px] mb-6">Make It Memorable</p>
+            </div>
+            <div>
+                <h3 class="text-lg sm:text-xl font-bold text-text-primary mb-6 sm:mb-8">Important Links</h3>
+                <ul class="space-y-3 sm:space-y-4">
+                    <li><a href="#" class="text-sm sm:text-base text-text-secondary hover:text-primary hover:translate-x-1 transition-all">Terms & Conditions</a></li>
+                    <li><a href="#" class="text-sm sm:text-base text-text-secondary hover:text-primary hover:translate-x-1 transition-all">Return & Refund</a></li>
+                    <li><a href="#" class="text-sm sm:text-base text-text-secondary hover:text-primary hover:translate-x-1 transition-all">About Us</a></li>
+                    <li><a href="#" class="text-sm sm:text-base text-text-secondary hover:text-primary hover:translate-x-1 transition-all">Disclaimer</a></li>
+                </ul>
+            </div>
+            <div>
+                <h3 class="text-lg sm:text-xl font-bold text-text-primary mb-6 sm:mb-8">Top Categories</h3>
+                <ul id="footer-categories" class="grid grid-cols-2 gap-3 sm:gap-4"></ul>
+            </div>
+            <div>
+                <h3 class="text-lg sm:text-xl font-bold text-text-primary mb-6 sm:mb-8">Top Cities</h3>
+                <ul id="footer-cities" class="grid grid-cols-2 gap-3 sm:gap-4"></ul>
+            </div>
+            <div>
+                <h3 class="text-lg sm:text-xl font-bold text-text-primary mb-6 sm:mb-8">Info</h3>
+                <ul class="space-y-3 sm:space-y-4">
+                    <li><a href="#" class="text-sm sm:text-base text-text-secondary hover:text-primary hover:translate-x-1 transition-all">Contact Us</a></li>
+                    <li><a href="#" class="text-sm sm:text-base text-text-secondary hover:text-primary hover:translate-x-1 transition-all">Privacy Policy</a></li>
+                    <li><a href="#" class="text-sm sm:text-base text-text-secondary hover:text-primary hover:translate-x-1 transition-all">Sitemap</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="mt-8 sm:mt-16 border-t border-border pt-8 sm:pt-10 text-center text-xs sm:text-[15px] text-text-tertiary">
+            <p>&copy; 2025 Evenizers. All rights reserved. | Making your moments memorable since 2020</p>
+        </div>
+    </footer>
+
+    <script>
+        async function fetchData(url) {
+            try {
+                const response = await fetch(url);
+                if (!response.ok) throw new Error('Network response was not ok');
+                return await response.json();
+            } catch (error) {
+                console.error('Fetch error:', error);
+                return [];
+            }
+        }
+
+        function toggleFAQ(element) {
+            const answer = element.nextElementSibling;
+            const isActive = element.classList.contains('active');
+            document.querySelectorAll('.faq-question').forEach(q => {
+                q.classList.remove('active', 'bg-surface-hover');
+                q.nextElementSibling.classList.remove('active');
+                q.querySelector('span').textContent = '+';
+            });
+            if (!isActive) {
+                element.classList.add('active', 'bg-surface-hover');
+                answer.classList.add('active');
+                element.querySelector('span').textContent = '×';
+            }
+        }
+
+        async function loadCategories() {
+            const categories = await fetchData('http://localhost:3000/api/categories');
+            const navItems = document.getElementById('nav-items');
+            const footerCategories = document.getElementById('footer-categories');
+            const servicesGrid = document.getElementById('services-grid');
+
+            navItems.innerHTML = categories.map(category => `
+                <li><a href="#${category.id}" class="text-text-secondary hover:text-primary relative after:absolute after:bottom-0 after:left-1/2 after:-translate-x-1/2 after:w-0 after:h-[3px] after:bg-gradient-primary after:rounded after:transition-all hover:after:w-full">${category.name}</a></li>
+            `).join('');
+
+            footerCategories.innerHTML = categories.map(category => `
+                <li><a href="#${category.id}" class="text-sm sm:text-base text-text-secondary hover:text-primary hover:translate-x-1 transition-all">${category.name}</a></li>
+            `).join('');
+
+            servicesGrid.innerHTML = categories.map(category => `
+                <div class="bg-background p-6 sm:p-10 rounded-[16px] border-l-4 border-primary shadow-sm hover:shadow-lg hover:border-l-accent transition-all animate-fade-in-up">
+                    <h4 class="text-base sm:text-[19px] font-semibold text-text-primary mb-3">${category.name}</h4>
+                    <p class="text-sm sm:text-base text-text-secondary">Transform your event with our ${category.name.toLowerCase()}. We create magical moments tailored to your preferences.</p>
+                </div>
+            `).join('');
+        }
+
+        async function loadCities() {
+            const cities = await fetchData('http://localhost:3000/api/cities');
+            const citySelector = document.getElementById('city-selector');
+            const citiesGrid = document.getElementById('cities-grid');
+            const footerCities = document.getElementById('footer-cities');
+
+            citySelector.innerHTML = cities.map(city => `
+                <option>${city.name}</option>
+            `).join('');
+
+            citiesGrid.innerHTML = cities.map(city => `
+                <div class="bg-surface rounded-[24px] p-6 sm:p-8 shadow-md border border-border hover:border-primary-light hover:shadow-xl hover:-translate-y-2 transition-all">
+                    <div class="w-[140px] h-[140px] sm:w-[140px] sm:h-[140px] rounded-full mx-auto mb-6 ${city.imageClass} relative overflow-hidden hover:scale-105 transition-transform after:content-[''] after:absolute after:inset-0 after:bg-gradient-to-br after:from-primary/20 after:to-primary-dark/10"></div>
+                    <p class="text-center text-base sm:text-lg font-semibold text-text-primary">${city.name}</p>
+                </div>
+            `).join('');
+
+            footerCities.innerHTML = cities.map(city => `
+                <li><a href="#" class="text-sm sm:text-base text-text-secondary hover:text-primary hover:translate-x-1 transition-all">${city.name}</a></li>
+            `).join('');
+        }
+
+        async function loadTestimonials() {
+            const testimonials = await fetchData('http://localhost:3000/api/testimonials');
+            const testimonialsGrid = document.getElementById('testimonials-grid');
+
+            testimonialsGrid.innerHTML = testimonials.map(testimonial => `
+                <div class="bg-surface p-6 sm:p-10 rounded-[24px] shadow-md border border-border hover:border-primary-light hover:-translate-y-1 hover:shadow-xl transition-all">
+                    <div class="flex items-center mb-6">
+                        <div class="w-12 h-12 sm:w-15 sm:h-15 rounded-full bg-gradient-primary flex items-center justify-center text-text-inverse font-bold text-lg sm:text-xl mr-4 shadow-md">${testimonial.name[0]}</div>
+                        <div>
+                            <h4 class="text-base sm:text-[17px] font-semibold text-text-primary mb-1">${testimonial.name}</h4>
+                            ${testimonial.verified ? `<span class="text-success text-xs sm:text-[13px] font-semibold flex items-center gap-1"><span class="bg-success text-white rounded-full w-4 h-4 flex items-center justify-center text-[10px]">✓</span>Verified</span>` : ''}
+                        </div>
+                    </div>
+                    <p class="text-sm sm:text-base text-text-secondary italic border-l-4 border-primary pl-6">"${testimonial.text}"</p>
+                </div>
+            `).join('');
+        }
+
+        async function loadFAQs() {
+            const faqs = await fetchData('http://localhost:3000/api/faqs');
+            const faqItems = document.getElementById('faq-items');
+
+            faqItems.innerHTML = faqs.map(faq => `
+                <div class="bg-surface rounded-[16px] border border-border shadow-sm hover:border-primary-light hover:shadow-md transition-all">
+                    <button class="faq-question w-full text-left p-4 sm:p-6 text-base sm:text-lg font-semibold text-text-primary flex justify-between items-center hover:bg-surface-hover" onclick="toggleFAQ(this)">
+                        ${faq.question}
+                        <span class="text-primary text-xl sm:text-2xl font-light">+</span>
+                    </button>
+                    <div class="faq-answer max-h-0 overflow-hidden p-0 transition-all text-sm sm:text-base text-text-secondary">
+                        <p class="p-4 sm:p-6 pt-0">${faq.answer}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function loadPage(page) {
+            const content = document.getElementById('content');
+            let html = '';
+
+            if (page === 'home') {
+                const categories = await fetchData('http://localhost:3000/api/categories');
+                html = `
+                    <section class="mb-12 sm:mb-20">
+                        <h1 class="text-4xl sm:text-5xl font-extrabold text-text-primary text-center mb-4">Top Categories</h1>
+                        <p class="text-lg sm:text-xl text-text-secondary text-center max-w-xl mx-auto mb-12 sm:mb-16">Wide Range of Options</p>
+                        <div class="grid grid-cols-2 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:flex lg:flex-row lg:gap-4">
+                            ${categories.map(category => `
+                                <div class="bg-surface rounded-[16px] p-4 sm:p-5 lg:p-6 text-center cursor-pointer hover:shadow-lg hover:-translate-y-2 transition-all relative before:content-[''] before:absolute before:inset-0 before:bg-gradient-to-br before:from-primary/5 before:to-primary-dark/5 before:rounded-[16px] before:opacity-0 hover:before:opacity-100">
+                                    <div class="w-[80px] h-[80px] sm:w-[100px] sm:h-[100px] lg:w-[120px] lg:h-[120px] rounded-full mx-auto mb-4 sm:mb-6 ${category.backgroundClass} shadow-lg border-4 border-surface hover:scale-105 transition-transform relative overflow-hidden after:content-[''] after:absolute after:inset-0 after:bg-gradient-to-br after:from-primary/20 after:to-primary-dark/10 after:opacity-0 hover:after:opacity-100"></div>
+                                    <h3 class="text-sm sm:text-base lg:text-lg font-semibold text-text-primary">${category.name}</h3>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </section>
+                `;
+            } else {
+                const products = await fetchData(`http://localhost:3000/api/products/${page}`);
+                html = `
+                    <section class="mb-12 sm:mb-20">
+                        <h1 class="text-4xl sm:text-5xl font-extrabold text-text-primary text-center mb-4 capitalize">${page} Decoration</h1>
+                        <p class="text-lg sm:text-xl text-text-secondary text-center max-w-xl mx-auto mb-12 sm:mb-16">Celebrate with Style</p>
+                        <div class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-8">
+                            ${products.map(product => `
+                                <div class="bg-surface rounded-[24px] shadow-md border border-border hover:border-primary-light hover:shadow-xl hover:-translate-y-2 transition-all">
+                                    <a href="product.html?id=${product._id}">
+                                        <img src="${product.imageUrl}" alt="${product.name}" class="w-full h-[200px] sm:h-[280px] object-cover relative overflow-hidden hover:scale-102 transition-transform after:content-[''] after:absolute after:inset-0 after:bg-gradient-to-br after:from-primary/20 after:to-primary-dark/10 after:opacity-0 hover:after:opacity-100" loading="lazy">
+                                    </a>
+                                    <div class="p-5 sm:p-7">
+                                        <a href="product.html?id=${product._id}" class="text-base sm:text-[19px] font-semibold text-text-primary hover:text-primary">${product.name}</a>
+                                        <div class="flex justify-between items-center mt-3 mb-4">
+                                            <span class="text-xl sm:text-2xl font-bold text-primary">₹${product.currentPrice}</span>
+                                            <span class="text-sm sm:text-base text-text-tertiary line-through">₹${product.originalPrice}</span>
+                                        </div>
+                                        <div class="flex items-center">
+                                            <span class="bg-success text-text-inverse px-2 sm:px-3 py-1 sm:py-1.5 rounded-[6px] font-semibold text-xs sm:text-[13px] flex items-center gap-1 mr-2.5"><span>⭐</span>${product.rating}</span>
+                                            <span class="text-text-secondary font-medium text-xs sm:text-sm">(${product.ratingCount})</span>
+                                        </div>
+                                        <button class="btn-primary mt-4 w-full bg-gradient-primary text-text-inverse py-3 sm:py-3.5 rounded-[16px] font-semibold text-sm sm:text-base hover:shadow-brand relative overflow-hidden before:content-[''] before:absolute before:inset-0 before:bg-gradient-to-r before:from-transparent before:via-white/20 before:to-transparent before:-translate-x-full hover:before:translate-x-full before:transition-transform before:duration-500" onclick="addToCart('${product._id}')">Add to Cart</button>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </section>
+                `;
+            }
+            content.innerHTML = html;
+        }
+
+        async function addToCart(productId) {
+            const userId = localStorage.getItem('userId');
+            if (!userId) {
+                alert('Please log in to add items to cart');
+                window.location.href = 'auth.html';
+                return;
+            }
+            try {
+                const response = await fetch('http://localhost:3000/api/cart/add', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ userId, productId, quantity: 1 }),
+                });
+                if (response.ok) {
+                    alert('Product added to cart');
+                } else {
+                    const data = await response.json();
+                    alert(data.error);
+                }
+            } catch (error) {
+                console.error('Error adding to cart:', error);
+                alert('Error adding to cart');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                await Promise.all([
+                    loadCategories(),
+                    loadCities(),
+                    loadTestimonials(),
+                    loadFAQs()
+                ]);
+                window.addEventListener('hashchange', () => {
+                    const page = window.location.hash.substring(1) || 'home';
+                    loadPage(page);
+                });
+                const initialPage = window.location.hash.substring(1) || 'home';
+                loadPage(initialPage);
+
+                // Mobile menu toggle
+                const menuToggle = document.getElementById('menu-toggle');
+                const navMenu = document.getElementById('nav-menu');
+                menuToggle.addEventListener('click', () => {
+                    const isHidden = navMenu.classList.contains('hidden');
+                    navMenu.classList.toggle('hidden', !isHidden);
+                    menuToggle.textContent = isHidden ? '✕' : '☰';
+                });
+            } catch (error) {
+                console.error('Initialization error:', error);
+            }
+        });
+    </script>
+    <style>
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in-up {
+            animation: fadeInUp 0.6s ease-out;
+        }
+        .faq-answer.active {
+            max-height: 300px;
+            padding: 0 1rem 1.5rem 1rem;
+        }
+        .faq-question.active span {
+            transform: rotate(45deg);
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #fff1f2;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d1d5db;
+            border-radius: 6px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #9ca3af;
+        }
+    </style>
+</body>
+</html>
