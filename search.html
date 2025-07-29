@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evenizers - Search Results</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="global.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#f9a8d4',
+                        'primary-dark': '#ec4899',
+                        'primary-light': '#fce7f3',
+                        'accent': '#a78bfa',
+                        'background': '#fff1f2',
+                        'surface': '#ffffff',
+                        'surface-hover': '#fef2f2',
+                        'text-primary': '#2d3748',
+                        'text-secondary': '#6b7280',
+                        'text-tertiary': '#9ca3af',
+                        'text-inverse': '#ffffff',
+                        'border': '#e5e7eb',
+                        'border-hover': '#d1d5db',
+                        'divider': '#f3e8ff',
+                        'success': '#34d399',
+                        'warning': '#fb923c',
+                        'error': '#f87171',
+                        'dark-background': '#1f2937',
+                        'dark-surface': '#374151',
+                        'dark-text-primary': '#f3f4f6',
+                        'dark-text-secondary': '#d1d5db',
+                        'dark-border': '#4b5563',
+                    },
+                    backgroundImage: {
+                        'gradient-primary': 'linear-gradient(135deg, #f9a8d4 0%, #f472b6 100%)',
+                        'gradient-surface': 'linear-gradient(135deg, #ffffff 0%, #fef2f2 100%)',
+                        'gradient-accent': 'linear-gradient(135deg, #a78bfa 0%, #c084fc 100%)',
+                    },
+                    borderRadius: {
+                        'sm': '6px',
+                        'md': '10px',
+                        'lg': '16px',
+                        'xl': '24px',
+                    },
+                    boxShadow: {
+                        'sm': '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
+                        'md': '0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -1px rgba(0, 0, 0, 0.04)',
+                        'lg': '0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.03)',
+                        'xl': '0 20px 25px -5px rgba(0, 0, 0, 0.08), 0 10px 10px -5px rgba(0, 0, 0, 0.03)',
+                        'brand': '0 10px 15px -3px rgba(249, 168, 212, 0.2), 0 4px 6px -2px rgba(249, 168, 212, 0.1)',
+                    },
+                    fontFamily: {
+                        'inter': ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+                    },
+                },
+            },
+        };
+    </script>
+    <style>
+        html { scroll-behavior: smooth; }
+        .dark .bg-background { background: #1f2937; }
+        .dark .bg-surface { background: #374151; }
+        .dark .text-text-primary { color: #f3f4f6; }
+        .dark .text-text-secondary { color: #d1d5db; }
+        .dark .text-text-tertiary { color: #9ca3af; }
+        .dark .border-border { border-color: #4b5563; }
+        .dark .bg-surface-hover { background: #4b5563; }
+        .dark .bg-gradient-surface { background: linear-gradient(135deg, #374151 0%, #4b5563 100%); }
+        .toast { transition: opacity 0.3s ease, transform 0.3s ease; }
+        .toast-hidden { opacity: 0; transform: translateY(-20px); }
+        @keyframes scaleUp {
+            from { transform: scale(0.95); opacity: 0.8; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        .animate-scale-up { animation: scaleUp 0.3s ease-out; }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb { background: #f9a8d4; border-radius: 4px; }
+        .dark ::-webkit-scrollbar-track { background: #374151; }
+        .dark ::-webkit-scrollbar-thumb { background: #ec4899; }
+    </style>
+</head>
+<body class="bg-background font-inter text-text-primary antialiased transition-colors duration-300">
+    <header class="bg-surface backdrop-blur-md border-b border-border sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-4 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex justify-between items-center w-full sm:w-auto">
+                <a href="index.html" class="text-2xl sm:text-3xl font-extrabold text-primary transition-transform hover:scale-102" aria-label="Evenizers Home">Evenizers</a>
+                <button id="menu-toggle" class="sm:hidden text-2xl text-text-primary focus:outline-none" aria-label="Toggle menu">☰</button>
+            </div>
+            <div class="hidden sm:flex flex-col sm:flex-row items-center w-full sm:w-auto gap-4 sm:gap-6">
+                <div class="flex flex-col sm:flex-row items-center w-full sm:max-w-[600px] bg-surface border border-border rounded-lg shadow-sm focus-within:border-primary focus-within:shadow-brand">
+                    <div class="flex items-center bg-surface-hover px-3 py-2 sm:px-4 sm:py-3 border-r border-border min-w-[120px] sm:min-w-[140px]">
+                        <span class="mr-2 text-sm sm:text-base">📍</span>
+                        <select id="city-selector" class="bg-transparent border-none text-xs sm:text-sm font-medium text-text-secondary focus:outline-none cursor-pointer w-full" aria-label="Select city"></select>
+                    </div>
+                    <input type="text" id="search-input" class="flex-1 px-3 py-2 sm:px-4 sm:py-3 border-none text-sm sm:text-base bg-transparent placeholder-text-tertiary focus:outline-none" placeholder='Search "Birthday"' aria-label="Search decorations">
+                    <button id="search-btn" class="bg-gradient-primary text-text-inverse px-4 py-2 sm:px-6 sm:py-3 font-semibold text-xs sm:text-sm hover:shadow-lg transition-all relative overflow-hidden" aria-label="Search">
+                        <span class="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full hover:translate-x-full transition-transform duration-500"></span>
+                        🔍
+                    </button>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-3 sm:gap-4 w-full sm:w-auto">
+                    <a href="cart.html" class="flex items-center justify-center gap-2 px-4 py-2 sm:px-6 sm:py-3 rounded-[10px] text-xs sm:text-sm font-semibold text-text-primary bg-surface-hover border border-border hover:bg-surface hover:border-border-hover hover:shadow-md transition-all animate-scale-up" aria-label="View cart">
+                        🛒 Cart <span id="cart-count" class="bg-primary text-text-inverse rounded-full px-2 py-0.5 text-xs">0</span>
+                    </a>
+                    <a href="auth.html" class="flex items-center justify-center gap-2 px-4 py-2 sm:px-6 sm:py-3 rounded-[10px] text-xs sm:text-sm font-semibold text-text-inverse bg-gradient-primary shadow-sm hover:shadow-brand transition-all animate-scale-up" aria-label="Account">👤 Account</a>
+                    <button id="dark-mode-toggle" class="flex items-center justify-center px-4 py-2 sm:px-6 sm:py-3 rounded-[10px] text-xs sm:text-sm font-semibold text-text-primary bg-surface-hover border border-border hover:bg-surface hover:border-border-hover hover:shadow-md transition-all" aria-label="Toggle dark mode">🌙</button>
+                </div>
+            </div>
+        </div>
+        <nav id="nav-menu" class="hidden sm:flex bg-surface border-t border-border py-3 sm:py-5 sm:border-t-0">
+            <ul id="nav-items" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 flex flex-col sm:flex-row justify-center gap-4 sm:gap-8 text-sm sm:text-[15px] font-medium"></ul>
+        </nav>
+    </header>
+
+    <div id="toast" class="fixed top-4 right-4 bg-success text-text-inverse px-4 py-2 rounded-[10px] shadow-lg toast-hidden z-50" role="alert" aria-live="assertive"></div>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-12 sm:py-20">
+        <section id="loading" class="hidden flex justify-center items-center py-10">
+            <div class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
+        </section>
+        <section id="error" class="hidden text-center text-error text-lg sm:text-xl py-10"></section>
+        <section class="mb-12 sm:mb-20">
+            <h1 id="search-title" class="text-3xl sm:text-4xl font-extrabold text-text-primary text-center mb-4 animate-scale-up">Search Results</h1>
+            <p class="text-base sm:text-lg text-text-secondary text-center mb-6 animate-scale-up">Explore decorations matching your search</p>
+            <div class="mb-8 flex flex-col sm:flex-row gap-4 sm:gap-6">
+                <div class="flex-1">
+                    <label for="price-filter" class="block text-sm sm:text-base font-medium text-text-secondary mb-2">Price Range</label>
+                    <select id="price-filter" class="w-full px-4 py-3 rounded-[10px] border border-border bg-surface focus:border-primary focus:shadow-brand text-sm sm:text-base" aria-label="Filter by price">
+                        <option value="all">All Prices</option>
+                        <option value="0-1000">₹0 - ₹1000</option>
+                        <option value="1000-2000">₹1000 - ₹2000</option>
+                        <option value="2000-5000">₹2000 - ₹5000</option>
+                        <option value="5000+">₹5000+</option>
+                    </select>
+                </div>
+                <div class="flex-1">
+                    <label for="rating-filter" class="block text-sm sm:text-base font-medium text-text-secondary mb-2">Rating</label>
+                    <select id="rating-filter" class="w-full px-4 py-3 rounded-[10px] border border-border bg-surface focus:border-primary focus:shadow-brand text-sm sm:text-base" aria-label="Filter by rating">
+                        <option value="all">All Ratings</option>
+                        <option value="4">4+ Stars</option>
+                        <option value="3">3+ Stars</option>
+                        <option value="2">2+ Stars</option>
+                    </select>
+                </div>
+                <div class="flex-1">
+                    <label for="sort-by" class="block text-sm sm:text-base font-medium text-text-secondary mb-2">Sort By</label>
+                    <select id="sort-by" class="w-full px-4 py-3 rounded-[10px] border border-border bg-surface focus:border-primary focus:shadow-brand text-sm sm:text-base" aria-label="Sort products">
+                        <option value="default">Default</option>
+                        <option value="price-asc">Price: Low to High</option>
+                        <option value="price-desc">Price: High to Low</option>
+                    </select>
+                </div>
+            </div>
+            <div id="products-grid" class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-8"></div>
+            <div id="pagination" class="flex justify-center gap-4 mt-8"></div>
+        </section>
+        <section class="mb-12 sm:mb-20">
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-text-primary text-center mb-4 animate-scale-up">Recently Viewed</h2>
+            <p class="text-base sm:text-lg text-text-secondary text-center mb-6 animate-scale-up">Revisit Your Favorites</p>
+            <div id="recently-viewed-grid" class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-8"></div>
+        </section>
+    </main>
+
+    <footer class="bg-gradient-surface py-12 sm:py-20 border-t border-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-8 sm:gap-16">
+            <div>
+                <h3 class="text-xl sm:text-2xl font-extrabold text-primary mb-5">Evenizers</h3>
+                <p class="text-sm sm:text-base text-text-secondary max-w-[280px] mb-6">Make It Memorable</p>
+            </div>
+            <div>
+                <h3 class="text-lg sm:text-xl font-bold text-text-primary mb-6 sm:mb-8">Important Links</h3>
+                <ul class="space-y-3 sm:space-y-4">
+                    <li><a href="#" class="text-sm sm:text-base text-text-secondary hover:text-primary hover:translate-x-1 transition-all">Terms & Conditions</a></li>
+                    <li><a href="#" class="text-sm sm:text-base text-text-secondary hover:text-primary hover:translate-x-1 transition-all">Return & Refund</a></li>
+                    <li><a href="#" class="text-sm sm:text-base text-text-secondary hover:text-primary hover:translate-x-1 transition-all">About Us</a></li>
+                    <li><a href="#" class="text-sm sm:text-base text-text-secondary hover:text-primary hover:translate-x-1 transition-all">Disclaimer</a></li>
+                </ul>
+            </div>
+            <div>
+                <h3 class="text-lg sm:text-xl font-bold text-text-primary mb-6 sm:mb-8">Top Categories</h3>
+                <ul id="footer-categories" class="grid grid-cols-2 gap-3 sm:gap-4"></ul>
+            </div>
+            <div>
+                <h3 class="text-lg sm:text-xl font-bold text-text-primary mb-6 sm:mb-8">Top Cities</h3>
+                <ul id="footer-cities" class="grid grid-cols-2 gap-3 sm:gap-4"></ul>
+            </div>
+            <div>
+                <h3 class="text-lg sm:text-xl font-bold text-text-primary mb-6 sm:mb-8">Info</h3>
+                <ul class="space-y-3 sm:space-y-4">
+                    <li><a href="#" class="text-sm sm:text-base text-text-secondary hover:text-primary hover:translate-x-1 transition-all">Contact Us</a></li>
+                    <li><a href="#" class="text-sm sm:text-base text-text-secondary hover:text-primary hover:translate-x-1 transition-all">Privacy Policy</a></li>
+                    <li><a href="#" class="text-sm sm:text-base text-text-secondary hover:text-primary hover:translate-x-1 transition-all">Sitemap</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="mt-8 sm:mt-16 border-t border-border pt-8 sm:pt-10 text-center text-xs sm:text-[15px] text-text-tertiary">
+            <p>&copy; 2025 Evenizers. All rights reserved. | Making your moments memorable since 2020</p>
+        </div>
+    </footer>
+
+    <button id="back-to-top" class="fixed bottom-6 right-6 bg-gradient-primary text-text-inverse p-3 rounded-full shadow-lg hover:shadow-xl transition-all hidden animate-scale-up" aria-label="Back to top">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18" />
+        </svg>
+    </button>
+
+    <script>
+        async function fetchData(url, options = {}) {
+            try {
+                const response = await fetch(url, options);
+                if (!response.ok) throw new Error('Network response was not ok');
+                return await response.json();
+            } catch (error) {
+                console.error('Fetch error:', error);
+                return null;
+            }
+        }
+
+        function showLoading(show) {
+            document.getElementById('loading').classList.toggle('hidden', !show);
+            document.getElementById('error').classList.add('hidden');
+        }
+
+        function showError(message) {
+            document.getElementById('loading').classList.add('hidden');
+            document.getElementById('error').classList.remove('hidden');
+            document.getElementById('error').textContent = message;
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `fixed top-4 right-4 px-4 py-2 rounded-[10px] shadow-lg z-50 text-text-inverse ${type === 'success' ? 'bg-success' : 'bg-error'} transition-all`;
+            toast.classList.remove('toast-hidden');
+            setTimeout(() => toast.classList.add('toast-hidden'), 3000);
+        }
+
+        async function loadCategories() {
+            showLoading(true);
+            const categories = await fetchData('http://localhost:3000/api/categories');
+            showLoading(false);
+            if (!categories) {
+                showError('Failed to load categories. Please try again.');
+                return;
+            }
+            const navItems = document.getElementById('nav-items');
+            const footerCategories = document.getElementById('footer-categories');
+
+            navItems.innerHTML = categories.slice(0, 8).map(category => `
+                <li><a href="category.html?id=${category.id}" class="text-text-secondary hover:text-primary relative after:absolute after:bottom-0 after:left-1/2 after:-translate-x-1/2 after:w-0 after:h-[3px] after:bg-gradient-primary after:rounded after:transition-all hover:after:w-full">${category.name}</a></li>
+            `).join('');
+
+            footerCategories.innerHTML = categories.slice(0, 8).map(category => `
+                <li><a href="category.html?id=${category.id}" class="text-sm sm:text-base text-text-secondary hover:text-primary hover:translate-x-1 transition-all">${category.name}</a></li>
+            `).join('');
+        }
+
+        async function loadCities() {
+            showLoading(true);
+            const cities = await fetchData('http://localhost:3000/api/cities');
+            showLoading(false);
+            if (!cities) {
+                showError('Failed to load cities. Please try again.');
+                return;
+            }
+            const citySelector = document.getElementById('city-selector');
+            const footerCities = document.getElementById('footer-cities');
+
+            const params = new URLSearchParams(window.location.search);
+            const selectedCity = params.get('city') || cities[0].name;
+
+            citySelector.innerHTML = cities.slice(0, 8).map(city => `
+                <option ${city.name === selectedCity ? 'selected' : ''}>${city.name}</option>
+            `).join('');
+
+            footerCities.innerHTML = cities.slice(0, 8).map(city => `
+                <li><a href="#" class="text-sm sm:text-base text-text-secondary hover:text-primary hover:translate-x-1 transition-all">${city.name}</a></li>
+            `).join('');
+        }
+
+        async function loadSearchResults(page = 1) {
+            showLoading(true);
+            const params = new URLSearchParams(window.location.search);
+            const query = params.get('q');
+            const city = params.get('city');
+            if (!query) {
+                showLoading(false);
+                showError('No search query provided.');
+                return;
+            }
+
+            document.getElementById('search-title').textContent = `Search Results for "${query}"`;
+            document.getElementById('search-input').value = query;
+
+            const priceFilter = document.getElementById('price-filter').value;
+            const ratingFilter = document.getElementById('rating-filter').value;
+            const sortBy = document.getElementById('sort-by').value;
+
+            let products = await fetchData(`http://localhost:3000/api/search?q=${encodeURIComponent(query)}&city=${encodeURIComponent(city)}`);
+            showLoading(false);
+            if (!products) {
+                showError('Failed to load search results. Please try again.');
+                return;
+            }
+
+            // Apply filters
+            if (priceFilter !== 'all') {
+                const [min, max] = priceFilter.split('-').map(Number);
+                products = products.filter(product => {
+                    const price = product.currentPrice;
+                    return max ? price >= min && price <= max : price >= min;
+                });
+            }
+            if (ratingFilter !== 'all') {
+                products = products.filter(product => product.rating >= Number(ratingFilter));
+            }
+
+            // Apply sorting
+            if (sortBy === 'price-asc') {
+                products.sort((a, b) => a.currentPrice - b.currentPrice);
+            } else if (sortBy === 'price-desc') {
+                products.sort((a, b) => b.currentPrice - a.currentPrice);
+            }
+
+            const productsGrid = document.getElementById('products-grid');
+            const perPage = 12;
+            const start = (page - 1) * perPage;
+            const paginatedProducts = products.slice(start, start + perPage);
+
+            if (paginatedProducts.length === 0) {
+                productsGrid.innerHTML = '<p class="text-text-secondary text-center col-span-2">No products found for your search.</p>';
+                return;
+            }
+
+            productsGrid.innerHTML = paginatedProducts.map(product => `
+                <div class="bg-surface rounded-[24px] shadow-md border border-border hover:border-primary-light hover:shadow-xl hover:-translate-y-2 transition-all animate-scale-up">
+                    <a href="product.html?id=${product._id}">
+                        <img src="${product.imageUrl}" alt="${product.name}" class="w-full h-[200px] sm:h-[280px] object-cover relative overflow-hidden hover:scale-102 transition-transform after:content-[''] after:absolute after:inset-0 after:bg-gradient-to-br after:from-primary/20 after:to-primary-dark/10 after:opacity-0 hover:after:opacity-100" loading="lazy">
+                    </a>
+                    <div class="p-5 sm:p-7">
+                        <div class="text-base sm:text-[19px] font-semibold text-text-primary">${product.name}</div>
+                        <div class="flex justify-between items-center mt-3 mb-4">
+                            <span class="text-xl sm:text-2xl font-bold text-primary">₹${product.currentPrice}</span>
+                            <span class="text-sm sm:text-base text-text-tertiary line-through">₹${product.originalPrice}</span>
+                        </div>
+                        <div class="flex items-center">
+                            <span class="bg-success text-text-inverse px-2 sm:px-3 py-1 sm:py-1.5 rounded-[6px] font-semibold text-xs sm:text-[13px] flex items-center gap-1 mr-2.5"><span>⭐</span>${product.rating}</span>
+                            <span class="text-text-secondary font-medium text-xs sm:text-sm">(${product.ratingCount})</span>
+                        </div>
+                        <button class="w-full mt-4 bg-gradient-primary text-text-inverse py-3 sm:py-3.5 rounded-[16px] font-semibold text-sm sm:text-base hover:shadow-brand relative overflow-hidden before:content-[''] before:absolute before:inset-0 before:bg-gradient-to-r before:from-transparent before:via-white/20 before:to-transparent before:-translate-x-full hover:before:translate-x-full before:transition-transform before:duration-500" onclick="addToCart('${product._id}')">Add to Cart</button>
+                    </div>
+                </div>
+            `).join('');
+
+            // Pagination
+            const totalPages = Math.ceil(products.length / perPage);
+            const pagination = document.getElementById('pagination');
+            pagination.innerHTML = `
+                <button id="prev-page" class="px-4 py-2 rounded-[10px] bg-surface border border-border hover:bg-surface-hover hover:border-border-hover ${page === 1 ? 'opacity-50 cursor-not-allowed' : ''}" ${page === 1 ? 'disabled' : ''} aria-label="Previous page">Previous</button>
+                <span class="px-4 py-2 text-sm sm:text-base">Page ${page} of ${totalPages}</span>
+                <button id="next-page" class="px-4 py-2 rounded-[10px] bg-surface border border-border hover:bg-surface-hover hover:border-border-hover ${page === totalPages ? 'opacity-50 cursor-not-allowed' : ''}" ${page === totalPages ? 'disabled' : ''} aria-label="Next page">Next</button>
+            `;
+            document.getElementById('prev-page').addEventListener('click', () => loadSearchResults(page - 1));
+            document.getElementById('next-page').addEventListener('click', () => loadSearchResults(page + 1));
+        }
+
+        async function loadRecentlyViewed() {
+            const recentlyViewed = JSON.parse(localStorage.getItem('recentlyViewed') || '[]');
+            const recentlyViewedGrid = document.getElementById('recently-viewed-grid');
+            if (recentlyViewed.length === 0) {
+                recentlyViewedGrid.innerHTML = '<p class="text-text-secondary text-center col-span-2">No recently viewed products.</p>';
+                return;
+            }
+            const products = await Promise.all(recentlyViewed.slice(0, 8).map(id => fetchData(`http://localhost:3000/api/products/id/${id}`)));
+            recentlyViewedGrid.innerHTML = products.filter(p => p).map(product => `
+                <div class="bg-surface rounded-[24px] shadow-md border border-border hover:border-primary-light hover:shadow-xl hover:-translate-y-2 transition-all animate-scale-up">
+                    <a href="product.html?id=${product._id}">
+                        <img src="${product.imageUrl}" alt="${product.name}" class="w-full h-[200px] sm:h-[280px] object-cover relative overflow-hidden hover:scale-102 transition-transform after:content-[''] after:absolute after:inset-0 after:bg-gradient-to-br after:from-primary/20 after:to-primary-dark/10 after:opacity-0 hover:after:opacity-100" loading="lazy">
+                    </a>
+                    <div class="p-5 sm:p-7">
+                        <div class="text-base sm:text-[19px] font-semibold text-text-primary">${product.name}</div>
+                        <div class="flex justify-between items-center mt-3 mb-4">
+                            <span class="text-xl sm:text-2xl font-bold text-primary">₹${product.currentPrice}</span>
+                            <span class="text-sm sm:text-base text-text-tertiary line-through">₹${product.originalPrice}</span>
+                        </div>
+                        <div class="flex items-center">
+                            <span class="bg-success text-text-inverse px-2 sm:px-3 py-1 sm:py-1.5 rounded-[6px] font-semibold text-xs sm:text-[13px] flex items-center gap-1 mr-2.5"><span>⭐</span>${product.rating}</span>
+                            <span class="text-text-secondary font-medium text-xs sm:text-sm">(${product.ratingCount})</span>
+                        </div>
+                        <button class="w-full mt-4 bg-gradient-primary text-text-inverse py-3 sm:py-3.5 rounded-[16px] font-semibold text-sm sm:text-base hover:shadow-brand relative overflow-hidden before:content-[''] before:absolute before:inset-0 before:bg-gradient-to-r before:from-transparent before:via-white/20 before:to-transparent before:-translate-x-full hover:before:translate-x-full before:transition-transform before:duration-500" onclick="addToCart('${product._id}')">Add to Cart</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function addToCart(productId) {
+            const userId = localStorage.getItem('userId');
+            if (!userId) {
+                showToast('Please log in to add items to cart', 'error');
+                setTimeout(() => window.location.href = 'auth.html', 1000);
+                return;
+            }
+            showLoading(true);
+            try {
+                const response = await fetch('http://localhost:3000/api/cart/add', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ userId, productId, quantity: 1 }),
+                });
+                showLoading(false);
+                if (response.ok) {
+                    showToast('Product added to cart');
+                    updateCartCount();
+                } else {
+                    const data = await response.json();
+                    showError(data.error);
+                }
+            } catch (error) {
+                console.error('Error adding to cart:', error);
+                showLoading(false);
+                showError('Error adding to cart');
+            }
+        }
+
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark');
+            const isDark = document.body.classList.contains('dark');
+            localStorage.setItem('darkMode', isDark);
+            document.getElementById('dark-mode-toggle').textContent = isDark ? '☀️' : '🌙';
+        }
+
+        async function updateCartCount() {
+            const userId = localStorage.getItem('userId');
+            if (!userId) return;
+            const cart = await fetchData(`http://localhost:3000/api/cart?userId=${userId}`);
+            if (cart) {
+                const count = cart.items.reduce((sum, item) => sum + item.quantity, 0);
+                document.getElementById('cart-count').textContent = count;
+            }
+        }
+
+        function handleSearch() {
+            const query = document.getElementById('search-input').value.trim();
+            const city = document.getElementById('city-selector').value;
+            if (!query) {
+                showToast('Please enter a search term', 'error');
+                return;
+            }
+            window.location.href = `search.html?q=${encodeURIComponent(query)}&city=${encodeURIComponent(city)}`;
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                showLoading(true);
+                await Promise.all([loadCategories(), loadCities(), loadSearchResults(), loadRecentlyViewed(), updateCartCount()]);
+                showLoading(false);
+
+                const menuToggle = document.getElementById('menu-toggle');
+                const navMenu = document.getElementById('nav-menu');
+                menuToggle.addEventListener('click', () => {
+                    const isHidden = navMenu.classList.contains('hidden');
+                    navMenu.classList.toggle('hidden', !isHidden);
+                    menuToggle.textContent = isHidden ? '✕' : '☰';
+                    menuToggle.setAttribute('aria-expanded', isHidden);
+                });
+
+                const backToTop = document.getElementById('back-to-top');
+                window.addEventListener('scroll', () => {
+                    backToTop.classList.toggle('hidden', window.scrollY < 300);
+                });
+                backToTop.addEventListener('click', () => {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                });
+
+                const darkModeToggle = document.getElementById('dark-mode-toggle');
+                darkModeToggle.addEventListener('click', toggleDarkMode);
+                if (localStorage.getItem('darkMode') === 'true') {
+                    document.body.classList.add('dark');
+                    darkModeToggle.textContent = '☀️';
+                }
+
+                const searchBtn = document.getElementById('search-btn');
+                const searchInput = document.getElementById('search-input');
+                searchBtn.addEventListener('click', handleSearch);
+                searchInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') handleSearch();
+                });
+
+                document.getElementById('price-filter').addEventListener('change', () => loadSearchResults(1));
+                document.getElementById('rating-filter').addEventListener('change', () => loadSearchResults(1));
+                document.getElementById('sort-by').addEventListener('change', () => loadSearchResults(1));
+            } catch (error) {
+                console.error('Initialization error:', error);
+                showLoading(false);
+                showError('Failed to initialize page. Please refresh.');
+            }
+        });
+    </script>
+</body>
+</html>

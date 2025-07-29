@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -44,7 +45,7 @@
                     boxShadow: {
                         'sm': '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
                         'md': '0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -1px rgba(0, 0, 0, 0.04)',
-                        'lg': '0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0.03)',
+                        'lg': '0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.03)',
                         'xl': '0 20px 25px -5px rgba(0, 0, 0, 0.08), 0 10px 10px -5px rgba(0, 0, 0, 0.03)',
                         'brand': '0 10px 15px -3px rgba(249, 168, 212, 0.2), 0 4px 6px -2px rgba(249, 168, 212, 0.1)',
                     },
@@ -55,29 +56,43 @@
             },
         };
     </script>
+    <style>
+        .toast { transition: opacity 0.3s ease, transform 0.3s ease; }
+        .toast-hidden { opacity: 0; transform: translateY(-20px); }
+        @keyframes scaleUp {
+            from { transform: scale(0.95); opacity: 0.8; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        .animate-scale-up { animation: scaleUp 0.3s ease-out; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb { background: #f9a8d4; border-radius: 4px; }
+    </style>
 </head>
 <body class="bg-background font-inter text-text-primary antialiased">
     <header class="bg-surface backdrop-blur-md border-b border-border sticky top-0 z-50">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-4 flex flex-col sm:flex-row justify-between items-center gap-4">
             <div class="flex justify-between items-center w-full sm:w-auto">
                 <a href="index.html" class="text-2xl sm:text-3xl font-extrabold text-primary transition-transform hover:scale-102">Evenizers</a>
-                <button id="menu-toggle" class="sm:hidden text-2xl text-text-primary focus:outline-none">☰</button>
+                <button id="menu-toggle" class="sm:hidden text-2xl text-text-primary focus:outline-none" aria-label="Toggle menu">☰</button>
             </div>
             <div class="hidden sm:flex flex-col sm:flex-row items-center w-full sm:w-auto gap-4 sm:gap-6">
                 <div class="flex flex-col sm:flex-row items-center w-full sm:max-w-[600px] bg-surface border border-border rounded-lg shadow-sm focus-within:border-primary focus-within:shadow-brand">
                     <div class="flex items-center bg-surface-hover px-3 py-2 sm:px-4 sm:py-3 border-r border-border min-w-[120px] sm:min-w-[140px]">
                         <span class="mr-2 text-sm sm:text-base">📍</span>
-                        <select id="city-selector" class="bg-transparent border-none text-xs sm:text-sm font-medium text-text-secondary focus:outline-none cursor-pointer w-full"></select>
+                        <select id="city-selector" class="bg-transparent border-none text-xs sm:text-sm font-medium text-text-secondary focus:outline-none cursor-pointer w-full" aria-label="Select city"></select>
                     </div>
-                    <input type="text" class="flex-1 px-3 py-2 sm:px-4 sm:py-3 border-none text-sm sm:text-base bg-transparent placeholder-text-tertiary focus:outline-none" placeholder='Search "Birthday"'>
-                    <button class="bg-gradient-primary text-text-inverse px-4 py-2 sm:px-6 sm:py-3 font-semibold text-xs sm:text-sm hover:shadow-lg transition-all relative overflow-hidden">
+                    <input type="text" id="search-input" class="flex-1 px-3 py-2 sm:px-4 sm:py-3 border-none text-sm sm:text-base bg-transparent placeholder-text-tertiary focus:outline-none" placeholder='Search "Birthday"' aria-label="Search decorations">
+                    <button id="search-btn" class="bg-gradient-primary text-text-inverse px-4 py-2 sm:px-6 sm:py-3 font-semibold text-xs sm:text-sm hover:shadow-lg transition-all relative overflow-hidden" aria-label="Search">
                         <span class="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full hover:translate-x-full transition-transform duration-500"></span>
                         🔍
                     </button>
                 </div>
                 <div class="flex flex-col sm:flex-row gap-3 sm:gap-4 w-full sm:w-auto">
-                    <a href="cart.html" class="flex items-center justify-center gap-2 px-4 py-2 sm:px-6 sm:py-3 rounded-[10px] text-xs sm:text-sm font-semibold text-text-primary bg-surface-hover border border-border hover:bg-surface hover:border-border-hover hover:shadow-md transition-all">🛒 Cart</a>
-                    <a href="auth.html" class="flex items-center justify-center gap-2 px-4 py-2 sm:px-6 sm:py-3 rounded-[10px] text-xs sm:text-sm font-semibold text-text-inverse bg-gradient-primary shadow-sm hover:shadow-brand transition-all">👤 Account</a>
+                    <a href="cart.html" class="flex items-center justify-center gap-2 px-4 py-2 sm:px-6 sm:py-3 rounded-[10px] text-xs sm:text-sm font-semibold text-text-primary bg-surface-hover border border-border hover:bg-surface hover:border-border-hover hover:shadow-md transition-all animate-scale-up" aria-label="View cart">
+                        🛒 Cart <span id="cart-count" class="bg-primary text-text-inverse rounded-full px-2 py-0.5 text-xs">0</span>
+                    </a>
+                    <a href="auth.html" class="flex items-center justify-center gap-2 px-4 py-2 sm:px-6 sm:py-3 rounded-[10px] text-xs sm:text-sm font-semibold text-text-inverse bg-gradient-primary shadow-sm hover:shadow-brand transition-all animate-scale-up" aria-label="Account">👤 Account</a>
                 </div>
             </div>
         </div>
@@ -86,39 +101,45 @@
         </nav>
     </header>
 
+    <div id="toast" class="fixed top-4 right-4 bg-success text-text-inverse px-4 py-2 rounded-[10px] shadow-lg toast-hidden z-50" role="alert" aria-live="assertive"></div>
+
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-12 sm:py-20">
+        <section id="loading" class="hidden flex justify-center items-center py-10">
+            <div class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
+        </section>
+        <section id="error" class="hidden text-center text-error text-lg sm:text-xl py-10"></section>
         <section class="max-w-md mx-auto bg-surface rounded-[16px] shadow-md p-6 sm:p-8">
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-text-primary text-center mb-4">Account</h1>
-            <p class="text-base sm:text-lg text-text-secondary text-center mb-6">Sign up or log in to manage your orders</p>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-text-primary text-center mb-4 animate-scale-up">Account</h1>
+            <p class="text-base sm:text-lg text-text-secondary text-center mb-6 animate-scale-up">Sign up or log in to manage your orders</p>
             <div class="flex justify-center gap-3 sm:gap-4 mb-6">
-                <button class="auth-toggle px-3 py-2 sm:px-4 sm:py-2 font-semibold rounded-[10px] bg-gradient-primary text-text-inverse hover:shadow-brand transition-all active text-xs sm:text-sm" onclick="showForm('signup')">Sign Up</button>
-                <button class="auth-toggle px-3 py-2 sm:px-4 sm:py-2 font-semibold rounded-[10px] bg-surface text-text-primary border border-border hover:bg-surface-hover hover:border-primary hover:shadow-md transition-all text-xs sm:text-sm" onclick="showForm('login')">Log In</button>
+                <button class="auth-toggle px-3 py-2 sm:px-4 sm:py-2 font-semibold rounded-[10px] bg-gradient-primary text-text-inverse hover:shadow-brand transition-all active text-xs sm:text-sm animate-scale-up" onclick="showForm('signup')">Sign Up</button>
+                <button class="auth-toggle px-3 py-2 sm:px-4 sm:py-2 font-semibold rounded-[10px] bg-surface text-text-primary border border-border hover:bg-surface-hover hover:border-primary hover:shadow-md transition-all text-xs sm:text-sm animate-scale-up" onclick="showForm('login')">Log In</button>
             </div>
             <div id="signup-form" class="space-y-4">
                 <div>
                     <label class="block text-text-primary font-medium mb-1 text-sm sm:text-base">Name</label>
-                    <input type="text" id="signup-name" class="w-full px-3 py-2 sm:px-5 sm:py-4 border border-border rounded-[10px] bg-surface text-text-primary focus:outline-none focus:border-primary focus:shadow-[0_0_0_3px_rgba(249,168,212,0.1)] placeholder-text-tertiary text-sm sm:text-base" placeholder="Enter your name">
+                    <input type="text" id="signup-name" class="w-full px-3 py-2 sm:px-5 sm:py-4 border border-border rounded-[10px] bg-surface text-text-primary focus:outline-none focus:border-primary focus:shadow-[0_0_0_3px_rgba(249,168,212,0.1)] placeholder-text-tertiary text-sm sm:text-base" placeholder="Enter your name" aria-label="Name">
                 </div>
                 <div>
                     <label class="block text-text-primary font-medium mb-1 text-sm sm:text-base">Email</label>
-                    <input type="email" id="signup-email" class="w-full px-3 py-2 sm:px-5 sm:py-4 border border-border rounded-[10px] bg-surface text-text-primary focus:outline-none focus:border-primary focus:shadow-[0_0_0_3px_rgba(249,168,212,0.1)] placeholder-text-tertiary text-sm sm:text-base" placeholder="Enter your email">
+                    <input type="email" id="signup-email" class="w-full px-3 py-2 sm:px-5 sm:py-4 border border-border rounded-[10px] bg-surface text-text-primary focus:outline-none focus:border-primary focus:shadow-[0_0_0_3px_rgba(249,168,212,0.1)] placeholder-text-tertiary text-sm sm:text-base" placeholder="Enter your email" aria-label="Email">
                 </div>
                 <div>
                     <label class="block text-text-primary font-medium mb-1 text-sm sm:text-base">Password</label>
-                    <input type="password" id="signup-password" class="w-full px-3 py-2 sm:px-5 sm:py-4 border border-border rounded-[10px] bg-surface text-text-primary focus:outline-none focus:border-primary focus:shadow-[0_0_0_3px_rgba(249,168,212,0.1)] placeholder-text-tertiary text-sm sm:text-base" placeholder="Enter your password">
+                    <input type="password" id="signup-password" class="w-full px-3 py-2 sm:px-5 sm:py-4 border border-border rounded-[10px] bg-surface text-text-primary focus:outline-none focus:border-primary focus:shadow-[0_0_0_3px_rgba(249,168,212,0.1)] placeholder-text-tertiary text-sm sm:text-base" placeholder="Enter your password" aria-label="Password">
                 </div>
-                <button class="w-full bg-gradient-primary text-text-inverse py-3 sm:py-3.5 rounded-[16px] font-semibold text-sm sm:text-base hover:shadow-brand relative overflow-hidden before:content-[''] before:absolute before:inset-0 before:bg-gradient-to-r before:from-transparent before:via-white/20 before:to-transparent before:-translate-x-full hover:before:translate-x-full before:transition-transform before:duration-500" onclick="signup()">Sign Up</button>
+                <button class="w-full bg-gradient-primary text-text-inverse py-3 sm:py-3.5 rounded-[16px] font-semibold text-sm sm:text-base hover:shadow-brand relative overflow-hidden before:content-[''] before:absolute before:inset-0 before:bg-gradient-to-r before:from-transparent before:via-white/20 before:to-transparent before:-translate-x-full hover:before:translate-x-full before:transition-transform before:duration-500 animate-scale-up" onclick="signup()" aria-label="Sign Up">Sign Up</button>
             </div>
             <div id="login-form" class="space-y-4 hidden">
                 <div>
                     <label class="block text-text-primary font-medium mb-1 text-sm sm:text-base">Email</label>
-                    <input type="email" id="login-email" class="w-full px-3 py-2 sm:px-5 sm:py-4 border border-border rounded-[10px] bg-surface text-text-primary focus:outline-none focus:border-primary focus:shadow-[0_0_0_3px_rgba(249,168,212,0.1)] placeholder-text-tertiary text-sm sm:text-base" placeholder="Enter your email">
+                    <input type="email" id="login-email" class="w-full px-3 py-2 sm:px-5 sm:py-4 border border-border rounded-[10px] bg-surface text-text-primary focus:outline-none focus:border-primary focus:shadow-[0_0_0_3px_rgba(249,168,212,0.1)] placeholder-text-tertiary text-sm sm:text-base" placeholder="Enter your email" aria-label="Email">
                 </div>
                 <div>
                     <label class="block text-text-primary font-medium mb-1 text-sm sm:text-base">Password</label>
-                    <input type="password" id="login-password" class="w-full px-3 py-2 sm:px-5 sm:py-4 border border-border rounded-[10px] bg-surface text-text-primary focus:outline-none focus:border-primary focus:shadow-[0_0_0_3px_rgba(249,168,212,0.1)] placeholder-text-tertiary text-sm sm:text-base" placeholder="Enter your password">
+                    <input type="password" id="login-password" class="w-full px-3 py-2 sm:px-5 sm:py-4 border border-border rounded-[10px] bg-surface text-text-primary focus:outline-none focus:border-primary focus:shadow-[0_0_0_3px_rgba(249,168,212,0.1)] placeholder-text-tertiary text-sm sm:text-base" placeholder="Enter your password" aria-label="Password">
                 </div>
-                <button class="w-full bg-gradient-primary text-text-inverse py-3 sm:py-3.5 rounded-[16px] font-semibold text-sm sm:text-base hover:shadow-brand relative overflow-hidden before:content-[''] before:absolute before:inset-0 before:bg-gradient-to-r before:from-transparent before:via-white/20 before:to-transparent before:-translate-x-full hover:before:translate-x-full before:transition-transform before:duration-500" onclick="login()">Log In</button>
+                <button class="w-full bg-gradient-primary text-text-inverse py-3 sm:py-3.5 rounded-[16px] font-semibold text-sm sm:text-base hover:shadow-brand relative overflow-hidden before:content-[''] before:absolute before:inset-0 before:bg-gradient-to-r before:from-transparent before:via-white/20 before:to-transparent before:-translate-x-full hover:before:translate-x-full before:transition-transform before:duration-500 animate-scale-up" onclick="login()" aria-label="Log In">Log In</button>
             </div>
         </section>
     </main>
@@ -161,43 +182,90 @@
     </footer>
 
     <script>
-        async function fetchData(url) {
+        async function fetchData(url, options = {}) {
             try {
-                const response = await fetch(url);
-                if (!response.ok) throw new Error('Network response was not ok');
+                const response = await fetch(url, options);
+                if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
                 return await response.json();
             } catch (error) {
                 console.error('Fetch error:', error);
-                return [];
+                showError('Failed to connect to the server. Please try again.');
+                return null;
             }
         }
 
+        function showLoading(show) {
+            document.getElementById('loading').classList.toggle('hidden', !show);
+            document.getElementById('error').classList.add('hidden');
+        }
+
+        function showError(message) {
+            document.getElementById('loading').classList.add('hidden');
+            document.getElementById('error').classList.remove('hidden');
+            document.getElementById('error').textContent = message;
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `fixed top-4 right-4 px-4 py-2 rounded-[10px] shadow-lg z-50 text-text-inverse ${type === 'success' ? 'bg-success' : 'bg-error'} transition-all`;
+            toast.classList.remove('toast-hidden');
+            setTimeout(() => toast.classList.add('toast-hidden'), 3000);
+        }
+
         async function loadCategories() {
+            showLoading(true);
             const categories = await fetchData('http://localhost:3000/api/categories');
+            showLoading(false);
+            if (!categories) {
+                showError('Failed to load categories. Please try again.');
+                return;
+            }
             const navItems = document.getElementById('nav-items');
             const footerCategories = document.getElementById('footer-categories');
-
             navItems.innerHTML = categories.map(category => `
                 <li><a href="index.html#${category.id}" class="text-text-secondary hover:text-primary relative after:absolute after:bottom-0 after:left-1/2 after:-translate-x-1/2 after:w-0 after:h-[3px] after:bg-gradient-primary after:rounded after:transition-all hover:after:w-full">${category.name}</a></li>
             `).join('');
-
             footerCategories.innerHTML = categories.map(category => `
                 <li><a href="index.html#${category.id}" class="text-sm sm:text-base text-text-secondary hover:text-primary hover:translate-x-1 transition-all">${category.name}</a></li>
             `).join('');
         }
 
         async function loadCities() {
+            showLoading(true);
             const cities = await fetchData('http://localhost:3000/api/cities');
+            showLoading(false);
+            if (!cities) {
+                showError('Failed to load cities. Please try again.');
+                return;
+            }
             const citySelector = document.getElementById('city-selector');
             const footerCities = document.getElementById('footer-cities');
-
             citySelector.innerHTML = cities.map(city => `
                 <option>${city.name}</option>
             `).join('');
-
             footerCities.innerHTML = cities.map(city => `
                 <li><a href="#" class="text-sm sm:text-base text-text-secondary hover:text-primary hover:translate-x-1 transition-all">${city.name}</a></li>
             `).join('');
+        }
+
+        async function updateCartCount() {
+            const userId = localStorage.getItem('userId') || 'test-user';
+            const cart = await fetchData(`http://localhost:3000/api/cart?userId=${userId}`);
+            if (cart) {
+                const count = cart.items.reduce((sum, item) => sum + item.quantity, 0);
+                document.getElementById('cart-count').textContent = count;
+            }
+        }
+
+        function handleSearch() {
+            const query = document.getElementById('search-input').value.trim();
+            const city = document.getElementById('city-selector').value;
+            if (!query) {
+                showToast('Please enter a search term', 'error');
+                return;
+            }
+            window.location.href = `search.html?q=${encodeURIComponent(query)}&city=${encodeURIComponent(city)}`;
         }
 
         function showForm(formType) {
@@ -211,75 +279,94 @@
             const name = document.getElementById('signup-name').value.trim();
             const email = document.getElementById('signup-email').value.trim();
             const password = document.getElementById('signup-password').value.trim();
-            if (!email || !password) {
-                alert('Please fill in both email and password');
+            if (!name || !email || !password) {
+                showToast('Please fill in all fields', 'error');
                 return;
             }
             if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-                alert('Please enter a valid email address');
+                showToast('Please enter a valid email address', 'error');
                 return;
             }
-            try {
-                const response = await fetch('http://localhost:3000/api/auth/signup', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ name, email, password }),
-                });
-                const data = await response.json();
-                if (response.ok) {
-                    localStorage.setItem('userId', data.user.id);
-                    alert('Signup successful! Redirecting to home...');
-                    window.location.href = 'index.html';
-                } else {
-                    alert(data.error);
-                }
-            } catch (error) {
-                console.error('Signup error:', error);
-                alert('Signup failed');
+            showLoading(true);
+            const data = await fetchData('http://localhost:3000/api/auth/signup', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, email, password }),
+            });
+            showLoading(false);
+            if (!data) {
+                showError('Failed to sign up. Please try again.');
+                return;
             }
+            if (data.error) {
+                showToast(data.error, 'error');
+                return;
+            }
+            localStorage.setItem('userId', data.userId);
+            showToast('Signup successful');
+            setTimeout(() => window.location.href = 'index.html', 1000);
         }
 
         async function login() {
             const email = document.getElementById('login-email').value.trim();
             const password = document.getElementById('login-password').value.trim();
             if (!email || !password) {
-                alert('Please fill in both email and password');
+                showToast('Please fill in both email and password', 'error');
                 return;
             }
             if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-                alert('Please enter a valid email address');
+                showToast('Please enter a valid email address', 'error');
                 return;
             }
-            try {
-                const response = await fetch('http://localhost:3000/api/auth/login', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ email, password }),
-                });
-                const data = await response.json();
-                if (response.ok) {
-                    localStorage.setItem('userId', data.user.id);
-                    alert('Login successful! Redirecting to home...');
-                    window.location.href = 'index.html';
-                } else {
-                    alert(data.error);
-                }
-            } catch (error) {
-                console.error('Login error:', error);
-                alert('Login failed');
+            showLoading(true);
+            const data = await fetchData('http://localhost:3000/api/auth/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password }),
+            });
+            showLoading(false);
+            if (!data) {
+                showError('Failed to log in. Please try again.');
+                return;
             }
+            if (data.error) {
+                showToast(data.error, 'error');
+                return;
+            }
+            localStorage.setItem('userId', data.userId);
+            showToast('Login successful');
+            setTimeout(() => window.location.href = 'index.html', 1000);
         }
 
         document.addEventListener('DOMContentLoaded', async () => {
-            await Promise.all([loadCategories(), loadCities()]);
-            const menuToggle = document.getElementById('menu-toggle');
-            const navMenu = document.getElementById('nav-menu');
-            menuToggle.addEventListener('click', () => {
-                const isHidden = navMenu.classList.contains('hidden');
-                navMenu.classList.toggle('hidden', !isHidden);
-                menuToggle.textContent = isHidden ? '✕' : '☰';
-            });
+            try {
+                showLoading(true);
+                await Promise.all([loadCategories(), loadCities(), updateCartCount()]);
+                showLoading(false);
+                showForm('signup'); // Show signup form by default
+
+                const menuToggle = document.getElementById('menu-toggle');
+                const navMenu = document.getElementById('nav-menu');
+                menuToggle.addEventListener('click', () => {
+                    const isHidden = navMenu.classList.contains('hidden');
+                    navMenu.classList.toggle('hidden', !isHidden);
+                    menuToggle.textContent = isHidden ? '✕' : '☰';
+                    menuToggle.setAttribute('aria-expanded', isHidden);
+                });
+
+                const searchBtn = document.getElementById('search-btn');
+                const searchInput = document.getElementById('search-input');
+                searchBtn.addEventListener('click', handleSearch);
+                searchInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') handleSearch();
+                });
+            } catch (error) {
+                console.error('Initialization error:', error);
+                showLoading(false);
+                showError('Failed to initialize page. Please refresh.');
+            }
         });
     </script>
 </body>
 </html>
+```

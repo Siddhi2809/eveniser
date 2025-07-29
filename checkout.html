@@ -29,6 +29,11 @@
                         'success': '#34d399',
                         'warning': '#fb923c',
                         'error': '#f87171',
+                        'dark-background': '#1f2937',
+                        'dark-surface': '#374151',
+                        'dark-text-primary': '#f3f4f6',
+                        'dark-text-secondary': '#d1d5db',
+                        'dark-border': '#4b5563',
                     },
                     backgroundImage: {
                         'gradient-primary': 'linear-gradient(135deg, #f9a8d4 0%, #f472b6 100%)',
@@ -55,67 +60,109 @@
             },
         };
     </script>
+    <style>
+        html { scroll-behavior: smooth; }
+        .dark .bg-background { background: #1f2937; }
+        .dark .bg-surface { background: #374151; }
+        .dark .text-text-primary { color: #f3f4f6; }
+        .dark .text-text-secondary { color: #d1d5db; }
+        .dark .text-text-tertiary { color: #9ca3af; }
+        .dark .border-border { border-color: #4b5563; }
+        .dark .bg-surface-hover { background: #4b5563; }
+        .dark .bg-gradient-surface { background: linear-gradient(135deg, #374151 0%, #4b5563 100%); }
+        .toast { transition: opacity 0.3s ease, transform 0.3s ease; }
+        .toast-hidden { opacity: 0; transform: translateY(-20px); }
+        @keyframes scaleUp {
+            from { transform: scale(0.95); opacity: 0.8; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        .animate-scale-up { animation: scaleUp 0.3s ease-out; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb { background: #f9a8d4; border-radius: 4px; }
+        .dark ::-webkit-scrollbar-track { background: #374151; }
+        .dark ::-webkit-scrollbar-thumb { background: #ec4899; }
+    </style>
 </head>
-<body class="bg-background font-inter text-text-primary antialiased">
+<body class="bg-background font-inter text-text-primary antialiased transition-colors duration-300">
     <header class="bg-surface backdrop-blur-md border-b border-border sticky top-0 z-50">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-4 flex flex-col sm:flex-row justify-between items-center gap-4">
             <div class="flex justify-between items-center w-full sm:w-auto">
                 <a href="index.html" class="text-2xl sm:text-3xl font-extrabold text-primary transition-transform hover:scale-102">Evenizers</a>
-                <button id="menu-toggle" class="sm:hidden text-2xl text-text-primary focus:outline-none">☰</button>
+                <button id="menu-toggle" class="sm:hidden text-2xl text-text-primary focus:outline-none" aria-label="Toggle menu">☰</button>
             </div>
             <div class="hidden sm:flex flex-col sm:flex-row items-center w-full sm:w-auto gap-4 sm:gap-6">
                 <div class="flex flex-col sm:flex-row items-center w-full sm:max-w-[600px] bg-surface border border-border rounded-lg shadow-sm focus-within:border-primary focus-within:shadow-brand">
                     <div class="flex items-center bg-surface-hover px-3 py-2 sm:px-4 sm:py-3 border-r border-border min-w-[120px] sm:min-w-[140px]">
                         <span class="mr-2 text-sm sm:text-base">📍</span>
-                        <select id="city-selector" class="bg-transparent border-none text-xs sm:text-sm font-medium text-text-secondary focus:outline-none cursor-pointer w-full"></select>
+                        <select id="city-selector" class="bg-transparent border-none text-xs sm:text-sm font-medium text-text-secondary focus:outline-none cursor-pointer w-full" aria-label="Select city"></select>
                     </div>
-                    <input type="text" class="flex-1 px-3 py-2 sm:px-4 sm:py-3 border-none text-sm sm:text-base bg-transparent placeholder-text-tertiary focus:outline-none" placeholder='Search "Birthday"'>
-                    <button class="bg-gradient-primary text-text-inverse px-4 py-2 sm:px-6 sm:py-3 font-semibold text-xs sm:text-sm hover:shadow-lg transition-all relative overflow-hidden">
+                    <input type="text" id="search-input" class="flex-1 px-3 py-2 sm:px-4 sm:py-3 border-none text-sm sm:text-base bg-transparent placeholder-text-tertiary focus:outline-none" placeholder='Search "Birthday"' aria-label="Search decorations">
+                    <button id="search-btn" class="bg-gradient-primary text-text-inverse px-4 py-2 sm:px-6 sm:py-3 font-semibold text-xs sm:text-sm hover:shadow-lg transition-all relative overflow-hidden" aria-label="Search">
                         <span class="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full hover:translate-x-full transition-transform duration-500"></span>
                         🔍
                     </button>
                 </div>
                 <div class="flex flex-col sm:flex-row gap-3 sm:gap-4 w-full sm:w-auto">
-                    <a href="cart.html" class="flex items-center justify-center gap-2 px-4 py-2 sm:px-6 sm:py-3 rounded-[10px] text-xs sm:text-sm font-semibold text-text-primary bg-surface-hover border border-border hover:bg-surface hover:border-border-hover hover:shadow-md transition-all">🛒 Cart</a>
-                    <a href="auth.html" class="flex items-center justify-center gap-2 px-4 py-2 sm:px-6 sm:py-3 rounded-[10px] text-xs sm:text-sm font-semibold text-text-inverse bg-gradient-primary shadow-sm hover:shadow-brand transition-all">👤 Account</a>
+                    <a href="cart.html" class="flex items-center justify-center gap-2 px-4 py-2 sm:px-6 sm:py-3 rounded-[10px] text-xs sm:text-sm font-semibold text-text-primary bg-surface-hover border border-border hover:bg-surface hover:border-border-hover hover:shadow-md transition-all animate-scale-up" aria-label="View cart">
+                        🛒 Cart <span id="cart-count" class="bg-primary text-text-inverse rounded-full px-2 py-0.5 text-xs">0</span>
+                    </a>
+                    <button id="dark-mode-toggle" class="flex items-center justify-center px-4 py-2 sm:px-6 sm:py-3 rounded-[10px] text-xs sm:text-sm font-semibold text-text-primary bg-surface-hover border border-border hover:bg-surface hover:border-border-hover hover:shadow-md transition-all" aria-label="Toggle dark mode">🌙</button>
                 </div>
             </div>
         </div>
-        <nav id="nav-menu" class="hidden bg-surface border-t border-border py-3 sm:py-5">
+        <nav id="nav-menu" class="hidden sm:flex bg-surface border-t border-border py-3 sm:py-5 sm:border-t-0">
             <ul id="nav-items" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 flex flex-col sm:flex-row justify-center gap-4 sm:gap-8 text-sm sm:text-[15px] font-medium"></ul>
         </nav>
     </header>
 
+    <div id="toast" class="fixed top-4 right-4 bg-success text-text-inverse px-4 py-2 rounded-[10px] shadow-lg toast-hidden z-50" role="alert" aria-live="assertive"></div>
+
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-12 sm:py-20">
-        <section class="bg-surface rounded-[16px] shadow-md p-6 sm:p-8">
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-text-primary text-center mb-4">Checkout</h1>
-            <p class="text-base sm:text-lg text-text-secondary text-center mb-6">Complete your order</p>
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-8">
-                <div class="space-y-4">
-                    <h2 class="text-xl sm:text-2xl font-bold text-text-primary mb-4">Shipping Information</h2>
-                    <div>
-                        <label class="block text-text-primary font-medium mb-1 text-sm sm:text-base">Full Name</label>
-                        <input type="text" id="full-name" class="w-full px-3 py-2 sm:px-5 sm:py-4 border border-border rounded-[10px] bg-surface text-text-primary focus:outline-none focus:border-primary focus:shadow-[0_0_0_3px_rgba(249,168,212,0.1)] placeholder-text-tertiary text-sm sm:text-base" placeholder="Enter your full name">
-                    </div>
-                    <div>
-                        <label class="block text-text-primary font-medium mb-1 text-sm sm:text-base">Address</label>
-                        <input type="text" id="address" class="w-full px-3 py-2 sm:px-5 sm:py-4 border border-border rounded-[10px] bg-surface text-text-primary focus:outline-none focus:border-primary focus:shadow-[0_0_0_3px_rgba(249,168,212,0.1)] placeholder-text-tertiary text-sm sm:text-base" placeholder="Enter your address">
-                    </div>
-                    <div>
-                        <label class="block text-text-primary font-medium mb-1 text-sm sm:text-base">City</label>
-                        <input type="text" id="city" class="w-full px-3 py-2 sm:px-5 sm:py-4 border border-border rounded-[10px] bg-surface text-text-primary focus:outline-none focus:border-primary focus:shadow-[0_0_0_3px_rgba(249,168,212,0.1)] placeholder-text-tertiary text-sm sm:text-base" placeholder="Enter your city">
-                    </div>
-                    <div>
-                        <label class="block text-text-primary font-medium mb-1 text-sm sm:text-base">Phone Number</label>
-                        <input type="tel" id="phone" class="w-full px-3 py-2 sm:px-5 sm:py-4 border border-border rounded-[10px] bg-surface text-text-primary focus:outline-none focus:border-primary focus:shadow-[0_0_0_3px_rgba(249,168,212,0.1)] placeholder-text-tertiary text-sm sm:text-base" placeholder="Enter your phone number">
+        <section id="loading" class="hidden flex justify-center items-center py-10">
+            <div class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
+        </section>
+        <section id="error" class="hidden text-center text-error text-lg sm:text-xl py-10"></section>
+        <section class="mb-12 sm:mb-20">
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-text-primary text-center mb-4 animate-scale-up">Checkout</h1>
+            <p class="text-base sm:text-lg text-text-secondary text-center mb-6 animate-scale-up">Complete your order</p>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-12">
+                <div class="bg-surface rounded-[16px] p-6 sm:p-8 shadow-md border border-border">
+                    <h2 class="text-xl sm:text-2xl font-bold text-text-primary mb-6">Shipping Information</h2>
+                    <div class="space-y-4">
+                        <div>
+                            <label for="name" class="block text-sm sm:text-base font-medium text-text-secondary mb-2">Full Name</label>
+                            <input type="text" id="name" class="w-full px-4 py-3 rounded-[10px] border border-border bg-surface focus:border-primary focus:shadow-brand text-sm sm:text-base" required aria-label="Full Name">
+                        </div>
+                        <div>
+                            <label for="address" class="block text-sm sm:text-base font-medium text-text-secondary mb-2">Address</label>
+                            <input type="text" id="address" class="w-full px-4 py-3 rounded-[10px] border border-border bg-surface focus:border-primary focus:shadow-brand text-sm sm:text-base" required aria-label="Address">
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label for="city" class="block text-sm sm:text-base font-medium text-text-secondary mb-2">City</label>
+                                <input type="text" id="city" class="w-full px-4 py-3 rounded-[10px] border border-border bg-surface focus:border-primary focus:shadow-brand text-sm sm:text-base" required aria-label="City">
+                            </div>
+                            <div>
+                                <label for="zip" class="block text-sm sm:text-base font-medium text-text-secondary mb-2">Zip Code</label>
+                                <input type="text" id="zip" class="w-full px-4 py-3 rounded-[10px] border border-border bg-surface focus:border-primary focus:shadow-brand text-sm sm:text-base" required aria-label="Zip Code">
+                            </div>
+                        </div>
+                        <div>
+                            <label for="phone" class="block text-sm sm:text-base font-medium text-text-secondary mb-2">Phone Number</label>
+                            <input type="tel" id="phone" class="w-full px-4 py-3 rounded-[10px] border border-border bg-surface focus:border-primary focus:shadow-brand text-sm sm:text-base" required aria-label="Phone Number">
+                        </div>
                     </div>
                 </div>
-                <div>
-                    <h2 class="text-xl sm:text-2xl font-bold text-text-primary mb-4">Order Summary</h2>
-                    <div id="cart-items" class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-8"></div>
-                    <div class="mt-6 flex flex-col sm:flex-row justify-between items-center gap-4">
-                        <h3 class="text-lg sm:text-xl font-bold text-text-primary">Total: ₹<span id="cart-total">0</span></h3>
-                        <button id="place-order-btn" class="bg-gradient-primary text-text-inverse py-3 sm:py-3.5 px-4 sm:px-6 rounded-[16px] font-semibold text-sm sm:text-base hover:shadow-brand relative overflow-hidden before:content-[''] before:absolute before:inset-0 before:bg-gradient-to-r before:from-transparent before:via-white/20 before:to-transparent before:-translate-x-full hover:before:translate-x-full before:transition-transform before:duration-500">Place Order</button>
+                <div class="bg-surface rounded-[16px] p-6 sm:p-8 shadow-md border border-border">
+                    <h2 class="text-xl sm:text-2xl font-bold text-text-primary mb-6">Order Summary</h2>
+                    <div id="cart-items" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-4 sm:gap-6 mb-6"></div>
+                    <div class="border-t border-border pt-4">
+                        <div class="flex justify-between text-lg sm:text-xl font-semibold text-text-primary">
+                            <span>Total</span>
+                            <span id="cart-total">₹0</span>
+                        </div>
+                        <button id="place-order" class="w-full mt-6 bg-gradient-primary text-text-inverse py-3 sm:py-3.5 rounded-[16px] font-semibold text-sm sm:text-base hover:shadow-brand relative overflow-hidden before:content-[''] before:absolute before:inset-0 before:bg-gradient-to-r before:from-transparent before:via-white/20 before:to-transparent before:-translate-x-full hover:before:translate-x-full before:transition-transform before:duration-500 animate-scale-up" aria-label="Place Order">Place Order</button>
                     </div>
                 </div>
             </div>
@@ -159,6 +206,12 @@
         </div>
     </footer>
 
+    <button id="back-to-top" class="fixed bottom-6 right-6 bg-gradient-primary text-text-inverse p-3 rounded-full shadow-lg hover:shadow-xl transition-all hidden animate-scale-up" aria-label="Back to top">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18" />
+        </svg>
+    </button>
+
     <script>
         async function fetchData(url, options = {}) {
             try {
@@ -167,118 +220,261 @@
                 return await response.json();
             } catch (error) {
                 console.error('Fetch error:', error);
-                return [];
+                return null;
             }
         }
 
+        function showLoading(show) {
+            document.getElementById('loading').classList.toggle('hidden', !show);
+            document.getElementById('error').classList.add('hidden');
+        }
+
+        function showError(message) {
+            document.getElementById('loading').classList.add('hidden');
+            document.getElementById('error').classList.remove('hidden');
+            document.getElementById('error').textContent = message;
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `fixed top-4 right-4 px-4 py-2 rounded-[10px] shadow-lg z-50 text-text-inverse ${type === 'success' ? 'bg-success' : 'bg-error'} transition-all`;
+            toast.classList.remove('toast-hidden');
+            setTimeout(() => toast.classList.add('toast-hidden'), 3000);
+        }
+
         async function loadCategories() {
+            showLoading(true);
             const categories = await fetchData('http://localhost:3000/api/categories');
+            showLoading(false);
+            if (!categories) {
+                showError('Failed to load categories. Please try again.');
+                return;
+            }
             const navItems = document.getElementById('nav-items');
             const footerCategories = document.getElementById('footer-categories');
 
-            navItems.innerHTML = categories.map(category => `
-                <li><a href="index.html#${category.id}" class="text-text-secondary hover:text-primary relative after:absolute after:bottom-0 after:left-1/2 after:-translate-x-1/2 after:w-0 after:h-[3px] after:bg-gradient-primary after:rounded after:transition-all hover:after:w-full">${category.name}</a></li>
+            navItems.innerHTML = categories.slice(0, 8).map(category => `
+                <li><a href="category.html?id=${category.id}" class="text-text-secondary hover:text-primary relative after:absolute after:bottom-0 after:left-1/2 after:-translate-x-1/2 after:w-0 after:h-[3px] after:bg-gradient-primary after:rounded after:transition-all hover:after:w-full">${category.name}</a></li>
             `).join('');
 
-            footerCategories.innerHTML = categories.map(category => `
-                <li><a href="index.html#${category.id}" class="text-sm sm:text-base text-text-secondary hover:text-primary hover:translate-x-1 transition-all">${category.name}</a></li>
+            footerCategories.innerHTML = categories.slice(0, 8).map(category => `
+                <li><a href="category.html?id=${category.id}" class="text-sm sm:text-base text-text-secondary hover:text-primary hover:translate-x-1 transition-all">${category.name}</a></li>
             `).join('');
         }
 
         async function loadCities() {
+            showLoading(true);
             const cities = await fetchData('http://localhost:3000/api/cities');
+            showLoading(false);
+            if (!cities) {
+                showError('Failed to load cities. Please try again.');
+                return;
+            }
             const citySelector = document.getElementById('city-selector');
             const footerCities = document.getElementById('footer-cities');
 
-            citySelector.innerHTML = cities.map(city => `
+            citySelector.innerHTML = cities.slice(0, 8).map(city => `
                 <option>${city.name}</option>
             `).join('');
 
-            footerCities.innerHTML = cities.map(city => `
+            footerCities.innerHTML = cities.slice(0, 8).map(city => `
                 <li><a href="#" class="text-sm sm:text-base text-text-secondary hover:text-primary hover:translate-x-1 transition-all">${city.name}</a></li>
             `).join('');
         }
 
         async function loadCart() {
-            const cartItems = document.getElementById('cart-items');
-            const cartTotal = document.getElementById('cart-total');
-            const userId = localStorage.getItem('userId');
-            if (!userId) {
-                cartItems.innerHTML = '<p class="text-text-secondary text-center col-span-2">Please log in to view your cart.</p>';
-                return;
-            }
+            const userId = localStorage.getItem('userId') || 'test-user';
+            showLoading(true);
             const cart = await fetchData(`http://localhost:3000/api/cart?userId=${userId}`);
-            if (cart.items.length === 0) {
-                cartItems.innerHTML = '<p class="text-text-secondary text-center col-span-2">Your cart is empty.</p>';
+            showLoading(false);
+            if (!cart) {
+                showError('Failed to load cart. Please try again.');
                 return;
             }
-            const total = cart.items.reduce((sum, item) => sum + item.quantity * item.productId.currentPrice, 0);
-            cartItems.innerHTML = cart.items.map(item => `
-                <div class="bg-surface rounded-[24px] shadow-md border border-border hover:border-primary-light hover:shadow-xl hover:-translate-y-2 transition-all">
-                    <a href="product.html?id=${item.productId._id}">
-                        <img src="${item.productId.imageUrl}" alt="${item.productId.name}" class="w-full h-[200px] sm:h-[280px] object-cover relative overflow-hidden hover:scale-102 transition-transform after:content-[''] after:absolute after:inset-0 after:bg-gradient-to-br after:from-primary/20 after:to-primary-dark/10 after:opacity-0 hover:after:opacity-100" loading="lazy">
-                    </a>
-                    <div class="p-5 sm:p-7">
-                        <div class="text-base sm:text-[19px] font-semibold text-text-primary">${item.productId.name}</div>
-                        <div class="flex justify-between items-center mt-3 mb-4">
-                            <span class="text-xl sm:text-2xl font-bold text-primary">₹${item.productId.currentPrice}</span>
-                            <span class="text-sm sm:text-base text-text-tertiary line-through">₹${item.productId.originalPrice}</span>
+            const cartItems = document.getElementById('cart-items');
+            if (!cart.items || cart.items.length === 0) {
+                cartItems.innerHTML = '<p class="text-text-secondary text-center col-span-1 sm:col-span-2">Your cart is empty.</p>';
+                document.getElementById('cart-total').textContent = '₹0';
+                return;
+            }
+            cartItems.innerHTML = cart.items.slice(0, 8).map(item => {
+                const product = item.productId;
+                if (!product) return '';
+                return `
+                    <div class="bg-surface rounded-[16px] shadow-md border border-border flex flex-col min-w-0">
+                        <a href="product.html?id=${product._id}" class="block flex-shrink-0">
+                            <div class="relative w-full aspect-[4/3] overflow-hidden rounded-t-[16px]">
+                                <img src="${product.imageUrl}" alt="${product.name}" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300" loading="lazy">
+                                <div class="absolute inset-0 bg-gradient-to-br from-primary/20 to-primary-dark/10 opacity-0 hover:opacity-100 transition-opacity duration-300"></div>
+                            </div>
+                        </a>
+                        <div class="p-4 sm:p-5 flex flex-col flex-grow">
+                            <div class="text-sm sm:text-base font-semibold text-text-primary truncate">${product.name}</div>
+                            <div class="flex justify-between items-center mt-2 mb-3">
+                                <span class="text-lg sm:text-xl font-bold text-primary">₹${product.currentPrice}</span>
+                                <span class="text-xs sm:text-sm text-text-tertiary line-through">₹${product.originalPrice}</span>
+                            </div>
+                            <div class="flex items-center mb-3">
+                                <span class="bg-success text-text-inverse px-2 py-1 rounded-[6px] font-semibold text-xs flex items-center gap-1 mr-2"><span>⭐</span>${product.rating}</span>
+                                <span class="text-text-secondary font-medium text-xs">(${product.ratingCount})</span>
+                            </div>
+                            <div class="flex items-center justify-between min-w-0">
+                                <span class="text-xs sm:text-sm text-text-secondary truncate">Qty: ${item.quantity}</span>
+                                <button class="text-error text-xs sm:text-sm hover:text-primary-dark whitespace-nowrap" onclick="removeFromCart('${item.productId}')" aria-label="Remove from cart">Remove</button>
+                            </div>
                         </div>
-                        <div class="flex items-center">
-                            <span class="bg-success text-text-inverse px-2 sm:px-3 py-1 sm:py-1.5 rounded-[6px] font-semibold text-xs sm:text-[13px] flex items-center gap-1 mr-2.5"><span>⭐</span>${item.productId.rating}</span>
-                            <span class="text-text-secondary font-medium text-xs sm:text-sm">(${item.productId.ratingCount})</span>
-                        </div>
-                        <div class="mt-2 text-sm sm:text-base text-text-secondary">Quantity: ${item.quantity}</div>
                     </div>
-                </div>
-            `).join('');
-            cartTotal.textContent = total;
+                `;
+            }).join('');
+            document.getElementById('cart-total').textContent = `₹${cart.total.toFixed(2)}`;
+        }
+
+        async function removeFromCart(productId) {
+            const userId = localStorage.getItem('userId') || 'test-user';
+            showLoading(true);
+            try {
+                const response = await fetch('http://localhost:3000/api/cart/remove', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ userId, productId }),
+                });
+                showLoading(false);
+                if (response.ok) {
+                    showToast('Product removed from cart');
+                    loadCart();
+                    updateCartCount();
+                } else {
+                    const data = await response.json();
+                    showError(data.error);
+                }
+            } catch (error) {
+                console.error('Error removing from cart:', error);
+                showLoading(false);
+                showError('Error removing from cart');
+            }
         }
 
         async function placeOrder() {
-            const userId = localStorage.getItem('userId');
-            if (!userId) {
-                alert('Please log in to place an order');
-                window.location.href = 'auth.html';
-                return;
-            }
-            const fullName = document.getElementById('full-name').value.trim();
+            const userId = localStorage.getItem('userId') || 'test-user';
+            const name = document.getElementById('name').value.trim();
             const address = document.getElementById('address').value.trim();
             const city = document.getElementById('city').value.trim();
+            const zip = document.getElementById('zip').value.trim();
             const phone = document.getElementById('phone').value.trim();
-            if (!fullName || !address || !city || !phone) {
-                alert('Please fill in all shipping information');
+            if (!name || !address || !city || !zip || !phone) {
+                showToast('Please fill in all fields', 'error');
                 return;
             }
+            showLoading(true);
             try {
+                const cart = await fetchData(`http://localhost:3000/api/cart?userId=${userId}`);
+                if (!cart || !cart.items || cart.items.length === 0) {
+                    showLoading(false);
+                    showToast('Your cart is empty', 'error');
+                    return;
+                }
                 const response = await fetch('http://localhost:3000/api/orders', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ userId, fullName, address, city, phone }),
+                    body: JSON.stringify({
+                        userId,
+                        items: cart.items.map(item => ({
+                            productId: item.productId._id,
+                            quantity: item.quantity,
+                        })),
+                        shipping: { name, address, city, zip, phone },
+                    }),
                 });
+                showLoading(false);
                 if (response.ok) {
-                    alert('Order placed successfully!');
-                    window.location.href = 'index.html';
+                    showToast('Order placed successfully');
+                    setTimeout(() => window.location.href = 'index.html', 1000);
                 } else {
                     const data = await response.json();
-                    alert(data.error);
+                    showError(data.error);
                 }
             } catch (error) {
                 console.error('Error placing order:', error);
-                alert('Error placing order');
+                showLoading(false);
+                showError('Error placing order');
             }
         }
 
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark');
+            const isDark = document.body.classList.contains('dark');
+            localStorage.setItem('darkMode', isDark);
+            document.getElementById('dark-mode-toggle').textContent = isDark ? '☀️' : '🌙';
+        }
+
+        async function updateCartCount() {
+            const userId = localStorage.getItem('userId') || 'test-user';
+            const cart = await fetchData(`http://localhost:3000/api/cart?userId=${userId}`);
+            if (cart) {
+                const count = cart.items.reduce((sum, item) => sum + item.quantity, 0);
+                document.getElementById('cart-count').textContent = count;
+            }
+        }
+
+        function handleSearch() {
+            const query = document.getElementById('search-input').value.trim();
+            const city = document.getElementById('city-selector').value;
+            if (!query) {
+                showToast('Please enter a search term', 'error');
+                return;
+            }
+            window.location.href = `search.html?q=${encodeURIComponent(query)}&city=${encodeURIComponent(city)}`;
+        }
+
         document.addEventListener('DOMContentLoaded', async () => {
-            await Promise.all([loadCategories(), loadCities(), loadCart()]);
-            document.getElementById('place-order-btn').addEventListener('click', placeOrder);
-            const menuToggle = document.getElementById('menu-toggle');
-            const navMenu = document.getElementById('nav-menu');
-            menuToggle.addEventListener('click', () => {
-                const isHidden = navMenu.classList.contains('hidden');
-                navMenu.classList.toggle('hidden', !isHidden);
-                menuToggle.textContent = isHidden ? '✕' : '☰';
-            });
+            try {
+                // Set a default userId for testing
+                if (!localStorage.getItem('userId')) {
+                    localStorage.setItem('userId', 'test-user');
+                }
+
+                showLoading(true);
+                await Promise.all([loadCategories(), loadCities(), loadCart(), updateCartCount()]);
+                showLoading(false);
+
+                const menuToggle = document.getElementById('menu-toggle');
+                const navMenu = document.getElementById('nav-menu');
+                menuToggle.addEventListener('click', () => {
+                    const isHidden = navMenu.classList.contains('hidden');
+                    navMenu.classList.toggle('hidden', !isHidden);
+                    menuToggle.textContent = isHidden ? '✕' : '☰';
+                    menuToggle.setAttribute('aria-expanded', isHidden);
+                });
+
+                const backToTop = document.getElementById('back-to-top');
+                window.addEventListener('scroll', () => {
+                    backToTop.classList.toggle('hidden', window.scrollY < 300);
+                });
+                backToTop.addEventListener('click', () => {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                });
+
+                const darkModeToggle = document.getElementById('dark-mode-toggle');
+                darkModeToggle.addEventListener('click', toggleDarkMode);
+                if (localStorage.getItem('darkMode') === 'true') {
+                    document.body.classList.add('dark');
+                    darkModeToggle.textContent = '☀️';
+                }
+
+                const searchBtn = document.getElementById('search-btn');
+                const searchInput = document.getElementById('search-input');
+                searchBtn.addEventListener('click', handleSearch);
+                searchInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') handleSearch();
+                });
+
+                document.getElementById('place-order').addEventListener('click', placeOrder);
+            } catch (error) {
+                console.error('Initialization error:', error);
+                showLoading(false);
+                showError('Failed to initialize page. Please refresh.');
+            }
         });
     </script>
 </body>

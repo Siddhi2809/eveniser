@@ -29,6 +29,11 @@
                         'success': '#34d399',
                         'warning': '#fb923c',
                         'error': '#f87171',
+                        'dark-background': '#1f2937',
+                        'dark-surface': '#374151',
+                        'dark-text-primary': '#f3f4f6',
+                        'dark-text-secondary': '#d1d5db',
+                        'dark-border': '#4b5563',
                     },
                     backgroundImage: {
                         'gradient-primary': 'linear-gradient(135deg, #f9a8d4 0%, #f472b6 100%)',
@@ -44,8 +49,8 @@
                     boxShadow: {
                         'sm': '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
                         'md': '0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -1px rgba(0, 0, 0, 0.04)',
-                        'lg': '0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0.03)',
-                        'xl': '0 20px 25px -5px rgba(0, 0, 0, 0.08), 0 10px 10px -5px rgba(0, 0, 0.03)',
+                        'lg': '0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.03)',
+                        'xl': '0 20px 25px -5px rgba(0, 0, 0, 0.08), 0 10px 10px -5px rgba(0, 0, 0, 0.03)',
                         'brand': '0 10px 15px -3px rgba(249, 168, 212, 0.2), 0 4px 6px -2px rgba(249, 168, 212, 0.1)',
                     },
                     fontFamily: {
@@ -55,68 +60,120 @@
             },
         };
     </script>
+    <style>
+        html { scroll-behavior: smooth; }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in-up { animation: fadeInUp 0.6s ease-out; }
+        .faq-answer.active { max-height: 300px; padding: 0 1rem 1.5rem 1rem; transition: all 0.3s ease; }
+        .faq-question.active span { transform: rotate(45deg); }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #fff1f2; }
+        ::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 6px; }
+        ::-webkit-scrollbar-thumb:hover { background: #9ca3af; }
+        .dark ::-webkit-scrollbar-track { background: #1f2937; }
+        .dark ::-webkit-scrollbar-thumb { background: #6b7280; }
+        .dark ::-webkit-scrollbar-thumb:hover { background: #9ca3af; }
+        .toast { transition: opacity 0.3s ease, transform 0.3s ease; }
+        .toast-hidden { opacity: 0; transform: translateY(-20px); }
+        .dark .bg-background { background: #1f2937; }
+        .dark .bg-surface { background: #374151; }
+        .dark .text-text-primary { color: #f3f4f6; }
+        .dark .text-text-secondary { color: #d1d5db; }
+        .dark .text-text-tertiary { color: #9ca3af; }
+        .dark .border-border { border-color: #4b5563; }
+        .dark .bg-surface-hover { background: #4b5563; }
+        .dark .bg-gradient-surface { background: linear-gradient(135deg, #374151 0%, #4b5563 100%); }
+        @keyframes scaleUp {
+            from { transform: scale(0.95); opacity: 0.8; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        .animate-scale-up { animation: scaleUp 0.3s ease-out; }
+    </style>
 </head>
-<body class="bg-background font-inter text-text-primary antialiased">
+<body class="bg-background font-inter text-text-primary antialiased transition-colors duration-300">
     <header class="bg-surface backdrop-blur-md border-b border-border sticky top-0 z-50">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-4 flex flex-col sm:flex-row justify-between items-center gap-4">
             <div class="flex justify-between items-center w-full sm:w-auto">
                 <a href="index.html" class="text-2xl sm:text-3xl font-extrabold text-primary transition-transform hover:scale-102">Evenizers</a>
-                <button id="menu-toggle" class="sm:hidden text-2xl text-text-primary focus:outline-none">☰</button>
+                <button id="menu-toggle" class="sm:hidden text-2xl text-text-primary focus:outline-none" aria-label="Toggle menu">☰</button>
             </div>
             <div class="hidden sm:flex flex-col sm:flex-row items-center w-full sm:w-auto gap-4 sm:gap-6">
                 <div class="flex flex-col sm:flex-row items-center w-full sm:max-w-[600px] bg-surface border border-border rounded-lg shadow-sm focus-within:border-primary focus-within:shadow-brand">
                     <div class="flex items-center bg-surface-hover px-3 py-2 sm:px-4 sm:py-3 border-r border-border min-w-[120px] sm:min-w-[140px]">
                         <span class="mr-2 text-sm sm:text-base">📍</span>
-                        <select id="city-selector" class="bg-transparent border-none text-xs sm:text-sm font-medium text-text-secondary focus:outline-none cursor-pointer w-full"></select>
+                        <select id="city-selector" class="bg-transparent border-none text-xs sm:text-sm font-medium text-text-secondary focus:outline-none cursor-pointer w-full" aria-label="Select city"></select>
                     </div>
-                    <input type="text" class="flex-1 px-3 py-2 sm:px-4 sm:py-3 border-none text-sm sm:text-base bg-transparent placeholder-text-tertiary focus:outline-none" placeholder='Search "Birthday"'>
-                    <button class="bg-gradient-primary text-text-inverse px-4 py-2 sm:px-6 sm:py-3 font-semibold text-xs sm:text-sm hover:shadow-lg transition-all relative overflow-hidden">
+                    <input type="text" id="search-input" class="flex-1 px-3 py-2 sm:px-4 sm:py-3 border-none text-sm sm:text-base bg-transparent placeholder-text-tertiary focus:outline-none" placeholder='Search "Birthday"' aria-label="Search decorations">
+                    <button id="search-btn" class="bg-gradient-primary text-text-inverse px-4 py-2 sm:px-6 sm:py-3 font-semibold text-xs sm:text-sm hover:shadow-lg transition-all relative overflow-hidden" aria-label="Search">
                         <span class="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full hover:translate-x-full transition-transform duration-500"></span>
                         🔍
                     </button>
                 </div>
                 <div class="flex flex-col sm:flex-row gap-3 sm:gap-4 w-full sm:w-auto">
-                    <a href="cart.html" class="flex items-center justify-center gap-2 px-4 py-2 sm:px-6 sm:py-3 rounded-[10px] text-xs sm:text-sm font-semibold text-text-primary bg-surface-hover border border-border hover:bg-surface hover:border-border-hover hover:shadow-md transition-all">🛒 Cart</a>
-                    <a href="auth.html" class="flex items-center justify-center gap-2 px-4 py-2 sm:px-6 sm:py-3 rounded-[10px] text-xs sm:text-sm font-semibold text-text-inverse bg-gradient-primary shadow-sm hover:shadow-brand transition-all">👤 Account</a>
+                    <a href="cart.html" class="flex items-center justify-center gap-2 px-4 py-2 sm:px-6 sm:py-3 rounded-[10px] text-xs sm:text-sm font-semibold text-text-primary bg-surface-hover border border-border hover:bg-surface hover:border-border-hover hover:shadow-md transition-all animate-scale-up" aria-label="View cart">
+                        🛒 Cart <span id="cart-count" class="bg-primary text-text-inverse rounded-full px-2 py-0.5 text-xs">0</span>
+                    </a>
+                    <a href="auth.html" class="flex items-center justify-center gap-2 px-4 py-2 sm:px-6 sm:py-3 rounded-[10px] text-xs sm:text-sm font-semibold text-text-inverse bg-gradient-primary shadow-sm hover:shadow-brand transition-all animate-scale-up" aria-label="Account">👤 Account</a>
+                    <button id="dark-mode-toggle" class="flex items-center justify-center px-4 py-2 sm:px-6 sm:py-3 rounded-[10px] text-xs sm:text-sm font-semibold text-text-primary bg-surface-hover border border-border hover:bg-surface hover:border-border-hover hover:shadow-md transition-all" aria-label="Toggle dark mode">🌙</button>
                 </div>
             </div>
         </div>
-        <nav id="nav-menu" class="hidden bg-surface border-t border-border py-3 sm:py-5">
+        <nav id="nav-menu" class="block sm:flex bg-surface border-t border-border py-3 sm:py-5 sm:border-t-0">
             <ul id="nav-items" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 flex flex-col sm:flex-row justify-center gap-4 sm:gap-8 text-sm sm:text-[15px] font-medium"></ul>
         </nav>
     </header>
 
-    <main id="content" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-12 sm:py-20"></main>
+    <div id="toast" class="fixed top-4 right-4 bg-success text-text-inverse px-4 py-2 rounded-[10px] shadow-lg toast-hidden z-50" role="alert" aria-live="assertive"></div>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-12 sm:py-20">
+        <section id="loading" class="hidden flex justify-center items-center py-10">
+            <div class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
+        </section>
+        <section id="error" class="hidden text-center text-error text-lg sm:text-xl py-10"></section>
+        <section class="mb-12 sm:mb-20">
+            <h1 class="text-4xl sm:text-5xl font-extrabold text-text-primary text-center mb-4 animate-fade-in-up">Top Categories</h1>
+            <p class="text-lg sm:text-xl text-text-secondary text-center max-w-xl mx-auto mb-12 sm:mb-16 animate-fade-in-up">Explore Our Curated Decoration Collections</p>
+            <div id="categories-grid" class="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4"></div>
+        </section>
+        <section class="mb-12 sm:mb-20">
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-text-primary text-center mb-4 animate-fade-in-up">Recently Viewed</h2>
+            <p class="text-lg sm:text-xl text-text-secondary text-center max-w-xl mx-auto mb-12 sm:mb-16 animate-fade-in-up">Revisit Your Favorites</p>
+            <div id="recently-viewed-grid" class="grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 lg:grid-cols-4"></div>
+        </section>
+    </main>
 
     <section class="bg-gradient-surface py-12 sm:py-20">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
-            <h2 class="text-3xl sm:text-4xl font-extrabold text-text-primary text-center mb-4">Your City Our Service</h2>
-            <p class="text-lg sm:text-xl text-text-secondary text-center max-w-xl mx-auto mb-12 sm:mb-16">Trusted Decoration Partner</p>
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-text-primary text-center mb-4 animate-fade-in-up">Your City Our Service</h2>
+            <p class="text-lg sm:text-xl text-text-secondary text-center max-w-xl mx-auto mb-12 sm:mb-16 animate-fade-in-up">Trusted Decoration Partner</p>
             <div id="cities-grid" class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-8"></div>
         </div>
     </section>
 
     <section class="bg-gradient-surface py-12 sm:py-20 rounded-[24px]">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
-            <h2 class="text-3xl sm:text-4xl font-extrabold text-text-primary text-center mb-4">What Customers Say ✨</h2>
-            <div id="testimonials-grid" class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-4 sm:gap-8"></div>
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-text-primary text-center mb-4 animate-fade-in-up">What Customers Say ✨</h2>
+            <div id="testimonials-grid" class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-8"></div>
         </div>
     </section>
 
     <section class="bg-surface py-12 sm:py-20 rounded-[24px] shadow-sm">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
-            <h2 class="text-3xl sm:text-4xl font-extrabold text-text-primary text-center mb-4">Let's Deck Up Your Home with Evenizers</h2>
-            <p class="text-base sm:text-lg text-text-secondary text-center max-w-3xl mx-auto mb-12 sm:mb-16">
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-text-primary text-center mb-4 animate-fade-in-up">Let's Deck Up Your Home with Evenizers</h2>
+            <p class="text-base sm:text-lg text-text-secondary text-center max-w-3xl mx-auto mb-12 sm:mb-16 animate-fade-in-up">
                 Evenizers is a professional online event decoration and planning service offering high-quality balloon decorations, birthday setups, anniversary decor, and more.
             </p>
-            <div id="services-grid" class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-4 sm:gap-8"></div>
+            <div id="services-grid" class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-8"></div>
         </div>
     </section>
 
     <section class="py-12 sm:py-20">
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-10">
-            <h2 class="text-3xl sm:text-4xl font-extrabold text-text-primary text-center mb-4">Frequently Asked Questions</h2>
-            <p class="text-lg sm:text-xl text-text-secondary text-center max-w-xl mx-auto mb-12 sm:mb-16">Got questions? We've got answers!</p>
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-text-primary text-center mb-4 animate-fade-in-up">Frequently Asked Questions</h2>
+            <p class="text-lg sm:text-xl text-text-secondary text-center max-w-xl mx-auto mb-12 sm:mb-16 animate-fade-in-up">Got questions? We've got answers!</p>
             <div id="faq-items" class="space-y-4"></div>
         </div>
     </section>
@@ -158,16 +215,41 @@
         </div>
     </footer>
 
+    <button id="back-to-top" class="fixed bottom-6 right-6 bg-gradient-primary text-text-inverse p-3 rounded-full shadow-lg hover:shadow-xl transition-all hidden animate-scale-up" aria-label="Back to top">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18" />
+        </svg>
+    </button>
+
     <script>
-        async function fetchData(url) {
+        async function fetchData(url, options = {}) {
             try {
-                const response = await fetch(url);
+                const response = await fetch(url, options);
                 if (!response.ok) throw new Error('Network response was not ok');
                 return await response.json();
             } catch (error) {
                 console.error('Fetch error:', error);
-                return [];
+                return null;
             }
+        }
+
+        function showLoading(show) {
+            document.getElementById('loading').classList.toggle('hidden', !show);
+            document.getElementById('error').classList.add('hidden');
+        }
+
+        function showError(message) {
+            document.getElementById('loading').classList.add('hidden');
+            document.getElementById('error').classList.remove('hidden');
+            document.getElementById('error').textContent = message;
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `fixed top-4 right-4 px-4 py-2 rounded-[10px] shadow-lg z-50 text-text-inverse ${type === 'success' ? 'bg-success' : 'bg-error'} transition-all`;
+            toast.classList.remove('toast-hidden');
+            setTimeout(() => toast.classList.add('toast-hidden'), 3000);
         }
 
         function toggleFAQ(element) {
@@ -185,22 +267,55 @@
             }
         }
 
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark');
+            const isDark = document.body.classList.contains('dark');
+            localStorage.setItem('darkMode', isDark);
+            document.getElementById('dark-mode-toggle').textContent = isDark ? '☀️' : '🌙';
+        }
+
+        async function updateCartCount() {
+            const userId = localStorage.getItem('userId');
+            if (!userId) return;
+            const cart = await fetchData(`http://localhost:3000/api/cart?userId=${userId}`);
+            if (cart) {
+                const count = cart.items.reduce((sum, item) => sum + item.quantity, 0);
+                document.getElementById('cart-count').textContent = count;
+            }
+        }
+
         async function loadCategories() {
+            showLoading(true);
             const categories = await fetchData('http://localhost:3000/api/categories');
+            showLoading(false);
+            if (!categories) {
+                showError('Failed to load categories. Please try again.');
+                return;
+            }
             const navItems = document.getElementById('nav-items');
             const footerCategories = document.getElementById('footer-categories');
+            const categoriesGrid = document.getElementById('categories-grid');
             const servicesGrid = document.getElementById('services-grid');
 
-            navItems.innerHTML = categories.map(category => `
-                <li><a href="#${category.id}" class="text-text-secondary hover:text-primary relative after:absolute after:bottom-0 after:left-1/2 after:-translate-x-1/2 after:w-0 after:h-[3px] after:bg-gradient-primary after:rounded after:transition-all hover:after:w-full">${category.name}</a></li>
+            navItems.innerHTML = categories.slice(0, 8).map(category => `
+                <li><a href="category.html?id=${category.id}" class="text-text-secondary hover:text-primary relative after:absolute after:bottom-0 after:left-1/2 after:-translate-x-1/2 after:w-0 after:h-[3px] after:bg-gradient-primary after:rounded after:transition-all hover:after:w-full">${category.name}</a></li>
             `).join('');
 
-            footerCategories.innerHTML = categories.map(category => `
-                <li><a href="#${category.id}" class="text-sm sm:text-base text-text-secondary hover:text-primary hover:translate-x-1 transition-all">${category.name}</a></li>
+            footerCategories.innerHTML = categories.slice(0, 8).map(category => `
+                <li><a href="category.html?id=${category.id}" class="text-sm sm:text-base text-text-secondary hover:text-primary hover:translate-x-1 transition-all">${category.name}</a></li>
             `).join('');
 
-            servicesGrid.innerHTML = categories.map(category => `
-                <div class="bg-background p-6 sm:p-10 rounded-[16px] border-l-4 border-primary shadow-sm hover:shadow-lg hover:border-l-accent transition-all animate-fade-in-up">
+            categoriesGrid.innerHTML = categories.slice(0, 8).map(category => `
+                <div class="bg-surface rounded-[16px] p-4 sm:p-5 lg:p-6 text-center cursor-pointer hover:shadow-lg hover:-translate-y-2 transition-all relative before:content-[''] before:absolute before:inset-0 before:bg-gradient-to-br before:from-primary/5 before:to-primary-dark/5 before:rounded-[16px] before:opacity-0 hover:before:opacity-100 animate-scale-up">
+                    <a href="category.html?id=${category.id}">
+                        <div class="w-[80px] h-[80px] sm:w-[100px] sm:h-[100px] lg:w-[120px] lg:h-[120px] rounded-full mx-auto mb-4 sm:mb-6 ${category.backgroundClass} shadow-lg border-4 border-surface hover:scale-105 transition-transform relative overflow-hidden after:content-[''] after:absolute after:inset-0 after:bg-gradient-to-br after:from-primary/20 after:to-primary-dark/10 after:opacity-0 hover:after:opacity-100"></div>
+                        <h3 class="text-sm sm:text-base lg:text-lg font-semibold text-text-primary">${category.name}</h3>
+                    </a>
+                </div>
+            `).join('');
+
+            servicesGrid.innerHTML = categories.slice(0, 8).map(category => `
+                <div class="bg-background p-6 sm:p-10 rounded-[16px] border-l-4 border-primary shadow-sm hover:shadow-lg hover:border-l-accent transition-all animate-scale-up">
                     <h4 class="text-base sm:text-[19px] font-semibold text-text-primary mb-3">${category.name}</h4>
                     <p class="text-sm sm:text-base text-text-secondary">Transform your event with our ${category.name.toLowerCase()}. We create magical moments tailored to your preferences.</p>
                 </div>
@@ -208,33 +323,45 @@
         }
 
         async function loadCities() {
+            showLoading(true);
             const cities = await fetchData('http://localhost:3000/api/cities');
+            showLoading(false);
+            if (!cities) {
+                showError('Failed to load cities. Please try again.');
+                return;
+            }
             const citySelector = document.getElementById('city-selector');
             const citiesGrid = document.getElementById('cities-grid');
             const footerCities = document.getElementById('footer-cities');
 
-            citySelector.innerHTML = cities.map(city => `
+            citySelector.innerHTML = cities.slice(0, 8).map(city => `
                 <option>${city.name}</option>
             `).join('');
 
-            citiesGrid.innerHTML = cities.map(city => `
-                <div class="bg-surface rounded-[24px] p-6 sm:p-8 shadow-md border border-border hover:border-primary-light hover:shadow-xl hover:-translate-y-2 transition-all">
-                    <div class="w-[140px] h-[140px] sm:w-[140px] sm:h-[140px] rounded-full mx-auto mb-6 ${city.imageClass} relative overflow-hidden hover:scale-105 transition-transform after:content-[''] after:absolute after:inset-0 after:bg-gradient-to-br after:from-primary/20 after:to-primary-dark/10"></div>
+            citiesGrid.innerHTML = cities.slice(0, 8).map(city => `
+                <div class="bg-surface rounded-[24px] p-6 sm:p-8 shadow-md border border-border hover:border-primary-light hover:shadow-xl hover:-translate-y-2 transition-all animate-scale-up">
+                    <div class="w-[120px] h-[120px] sm:w-[140px] sm:h-[140px] rounded-full mx-auto mb-6 ${city.imageClass} relative overflow-hidden hover:scale-105 transition-transform after:content-[''] after:absolute after:inset-0 after:bg-gradient-to-br after:from-primary/20 after:to-primary-dark/10"></div>
                     <p class="text-center text-base sm:text-lg font-semibold text-text-primary">${city.name}</p>
                 </div>
             `).join('');
 
-            footerCities.innerHTML = cities.map(city => `
+            footerCities.innerHTML = cities.slice(0, 8).map(city => `
                 <li><a href="#" class="text-sm sm:text-base text-text-secondary hover:text-primary hover:translate-x-1 transition-all">${city.name}</a></li>
             `).join('');
         }
 
         async function loadTestimonials() {
+            showLoading(true);
             const testimonials = await fetchData('http://localhost:3000/api/testimonials');
+            showLoading(false);
+            if (!testimonials) {
+                showError('Failed to load testimonials. Please try again.');
+                return;
+            }
             const testimonialsGrid = document.getElementById('testimonials-grid');
 
-            testimonialsGrid.innerHTML = testimonials.map(testimonial => `
-                <div class="bg-surface p-6 sm:p-10 rounded-[24px] shadow-md border border-border hover:border-primary-light hover:-translate-y-1 hover:shadow-xl transition-all">
+            testimonialsGrid.innerHTML = testimonials.slice(0, 8).map(testimonial => `
+                <div class="bg-surface p-6 sm:p-10 rounded-[24px] shadow-md border border-border hover:border-primary-light hover:-translate-y-1 transition-all animate-scale-up">
                     <div class="flex items-center mb-6">
                         <div class="w-12 h-12 sm:w-15 sm:h-15 rounded-full bg-gradient-primary flex items-center justify-center text-text-inverse font-bold text-lg sm:text-xl mr-4 shadow-md">${testimonial.name[0]}</div>
                         <div>
@@ -248,12 +375,18 @@
         }
 
         async function loadFAQs() {
+            showLoading(true);
             const faqs = await fetchData('http://localhost:3000/api/faqs');
+            showLoading(false);
+            if (!faqs) {
+                showError('Failed to load FAQs. Please try again.');
+                return;
+            }
             const faqItems = document.getElementById('faq-items');
 
-            faqItems.innerHTML = faqs.map(faq => `
-                <div class="bg-surface rounded-[16px] border border-border shadow-sm hover:border-primary-light hover:shadow-md transition-all">
-                    <button class="faq-question w-full text-left p-4 sm:p-6 text-base sm:text-lg font-semibold text-text-primary flex justify-between items-center hover:bg-surface-hover" onclick="toggleFAQ(this)">
+            faqItems.innerHTML = faqs.slice(0, 8).map(faq => `
+                <div class="bg-surface rounded-[16px] border border-border shadow-sm hover:border-primary-light hover:shadow-md transition-all animate-scale-up">
+                    <button class="faq-question w-full text-left p-4 sm:p-6 text-base sm:text-lg font-semibold text-text-primary flex justify-between items-center hover:bg-surface-hover" onclick="toggleFAQ(this)" aria-expanded="false">
                         ${faq.question}
                         <span class="text-primary text-xl sm:text-2xl font-light">+</span>
                     </button>
@@ -264,141 +397,123 @@
             `).join('');
         }
 
-        async function loadPage(page) {
-            const content = document.getElementById('content');
-            let html = '';
-
-            if (page === 'home') {
-                const categories = await fetchData('http://localhost:3000/api/categories');
-                html = `
-                    <section class="mb-12 sm:mb-20">
-                        <h1 class="text-4xl sm:text-5xl font-extrabold text-text-primary text-center mb-4">Top Categories</h1>
-                        <p class="text-lg sm:text-xl text-text-secondary text-center max-w-xl mx-auto mb-12 sm:mb-16">Wide Range of Options</p>
-                        <div class="grid grid-cols-2 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:flex lg:flex-row lg:gap-4">
-                            ${categories.map(category => `
-                                <div class="bg-surface rounded-[16px] p-4 sm:p-5 lg:p-6 text-center cursor-pointer hover:shadow-lg hover:-translate-y-2 transition-all relative before:content-[''] before:absolute before:inset-0 before:bg-gradient-to-br before:from-primary/5 before:to-primary-dark/5 before:rounded-[16px] before:opacity-0 hover:before:opacity-100">
-                                    <div class="w-[80px] h-[80px] sm:w-[100px] sm:h-[100px] lg:w-[120px] lg:h-[120px] rounded-full mx-auto mb-4 sm:mb-6 ${category.backgroundClass} shadow-lg border-4 border-surface hover:scale-105 transition-transform relative overflow-hidden after:content-[''] after:absolute after:inset-0 after:bg-gradient-to-br after:from-primary/20 after:to-primary-dark/10 after:opacity-0 hover:after:opacity-100"></div>
-                                    <h3 class="text-sm sm:text-base lg:text-lg font-semibold text-text-primary">${category.name}</h3>
-                                </div>
-                            `).join('')}
-                        </div>
-                    </section>
-                `;
-            } else {
-                const products = await fetchData(`http://localhost:3000/api/products/${page}`);
-                html = `
-                    <section class="mb-12 sm:mb-20">
-                        <h1 class="text-4xl sm:text-5xl font-extrabold text-text-primary text-center mb-4 capitalize">${page} Decoration</h1>
-                        <p class="text-lg sm:text-xl text-text-secondary text-center max-w-xl mx-auto mb-12 sm:mb-16">Celebrate with Style</p>
-                        <div class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-8">
-                            ${products.map(product => `
-                                <div class="bg-surface rounded-[24px] shadow-md border border-border hover:border-primary-light hover:shadow-xl hover:-translate-y-2 transition-all">
-                                    <a href="product.html?id=${product._id}">
-                                        <img src="${product.imageUrl}" alt="${product.name}" class="w-full h-[200px] sm:h-[280px] object-cover relative overflow-hidden hover:scale-102 transition-transform after:content-[''] after:absolute after:inset-0 after:bg-gradient-to-br after:from-primary/20 after:to-primary-dark/10 after:opacity-0 hover:after:opacity-100" loading="lazy">
-                                    </a>
-                                    <div class="p-5 sm:p-7">
-                                        <a href="product.html?id=${product._id}" class="text-base sm:text-[19px] font-semibold text-text-primary hover:text-primary">${product.name}</a>
-                                        <div class="flex justify-between items-center mt-3 mb-4">
-                                            <span class="text-xl sm:text-2xl font-bold text-primary">₹${product.currentPrice}</span>
-                                            <span class="text-sm sm:text-base text-text-tertiary line-through">₹${product.originalPrice}</span>
-                                        </div>
-                                        <div class="flex items-center">
-                                            <span class="bg-success text-text-inverse px-2 sm:px-3 py-1 sm:py-1.5 rounded-[6px] font-semibold text-xs sm:text-[13px] flex items-center gap-1 mr-2.5"><span>⭐</span>${product.rating}</span>
-                                            <span class="text-text-secondary font-medium text-xs sm:text-sm">(${product.ratingCount})</span>
-                                        </div>
-                                        <button class="btn-primary mt-4 w-full bg-gradient-primary text-text-inverse py-3 sm:py-3.5 rounded-[16px] font-semibold text-sm sm:text-base hover:shadow-brand relative overflow-hidden before:content-[''] before:absolute before:inset-0 before:bg-gradient-to-r before:from-transparent before:via-white/20 before:to-transparent before:-translate-x-full hover:before:translate-x-full before:transition-transform before:duration-500" onclick="addToCart('${product._id}')">Add to Cart</button>
-                                    </div>
-                                </div>
-                            `).join('')}
-                        </div>
-                    </section>
-                `;
+        async function loadRecentlyViewed() {
+            const recentlyViewed = JSON.parse(localStorage.getItem('recentlyViewed') || '[]');
+            const recentlyViewedGrid = document.getElementById('recently-viewed-grid');
+            if (recentlyViewed.length === 0) {
+                recentlyViewedGrid.innerHTML = '<p class="text-text-secondary text-center col-span-2">No recently viewed products.</p>';
+                return;
             }
-            content.innerHTML = html;
+            const products = await Promise.all(recentlyViewed.slice(0, 8).map(id => fetchData(`http://localhost:3000/api/products/id/${id}`)));
+            recentlyViewedGrid.innerHTML = products.filter(p => p).map(product => `
+                <div class="bg-surface rounded-[24px] shadow-md border border-border hover:border-primary-light hover:shadow-xl hover:-translate-y-2 transition-all animate-scale-up">
+                    <a href="product.html?id=${product._id}">
+                        <img src="${product.imageUrl}" alt="${product.name}" class="w-full h-[200px] sm:h-[280px] object-cover relative overflow-hidden hover:scale-102 transition-transform after:content-[''] after:absolute after:inset-0 after:bg-gradient-to-br after:from-primary/20 after:to-primary-dark/10 after:opacity-0 hover:after:opacity-100" loading="lazy">
+                    </a>
+                    <div class="p-5 sm:p-7">
+                        <div class="text-base sm:text-[19px] font-semibold text-text-primary">${product.name}</div>
+                        <div class="flex justify-between items-center mt-3 mb-4">
+                            <span class="text-xl sm:text-2xl font-bold text-primary">₹${product.currentPrice}</span>
+                            <span class="text-sm sm:text-base text-text-tertiary line-through">₹${product.originalPrice}</span>
+                        </div>
+                        <div class="flex items-center">
+                            <span class="bg-success text-text-inverse px-2 sm:px-3 py-1 sm:py-1.5 rounded-[6px] font-semibold text-xs sm:text-[13px] flex items-center gap-1 mr-2.5"><span>⭐</span>${product.rating}</span>
+                            <span class="text-text-secondary font-medium text-xs sm:text-sm">(${product.ratingCount})</span>
+                        </div>
+                        <button class="w-full mt-4 bg-gradient-primary text-text-inverse py-3 sm:py-3.5 rounded-[16px] font-semibold text-sm sm:text-base hover:shadow-brand relative overflow-hidden before:content-[''] before:absolute before:inset-0 before:bg-gradient-to-r before:from-transparent before:via-white/20 before:to-transparent before:-translate-x-full hover:before:translate-x-full before:transition-transform before:duration-500" onclick="addToCart('${product._id}')">Add to Cart</button>
+                    </div>
+                </div>
+            `).join('');
         }
 
         async function addToCart(productId) {
             const userId = localStorage.getItem('userId');
             if (!userId) {
-                alert('Please log in to add items to cart');
-                window.location.href = 'auth.html';
+                showToast('Please log in to add items to cart', 'error');
+                setTimeout(() => window.location.href = 'auth.html', 1000);
                 return;
             }
+            showLoading(true);
             try {
                 const response = await fetch('http://localhost:3000/api/cart/add', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ userId, productId, quantity: 1 }),
                 });
+                showLoading(false);
                 if (response.ok) {
-                    alert('Product added to cart');
+                    showToast('Product added to cart');
+                    updateCartCount();
                 } else {
                     const data = await response.json();
-                    alert(data.error);
+                    showError(data.error);
                 }
             } catch (error) {
                 console.error('Error adding to cart:', error);
-                alert('Error adding to cart');
+                showLoading(false);
+                showError('Error adding to cart');
             }
+        }
+
+        function handleSearch() {
+            const query = document.getElementById('search-input').value.trim();
+            const city = document.getElementById('city-selector').value;
+            if (!query) {
+                showToast('Please enter a search term', 'error');
+                return;
+            }
+            window.location.href = `search.html?q=${encodeURIComponent(query)}&city=${encodeURIComponent(city)}`;
         }
 
         document.addEventListener('DOMContentLoaded', async () => {
             try {
+                showLoading(true);
                 await Promise.all([
                     loadCategories(),
                     loadCities(),
                     loadTestimonials(),
-                    loadFAQs()
+                    loadFAQs(),
+                    loadRecentlyViewed(),
+                    updateCartCount()
                 ]);
-                window.addEventListener('hashchange', () => {
-                    const page = window.location.hash.substring(1) || 'home';
-                    loadPage(page);
-                });
-                const initialPage = window.location.hash.substring(1) || 'home';
-                loadPage(initialPage);
+                showLoading(false);
 
-                // Mobile menu toggle
                 const menuToggle = document.getElementById('menu-toggle');
                 const navMenu = document.getElementById('nav-menu');
                 menuToggle.addEventListener('click', () => {
                     const isHidden = navMenu.classList.contains('hidden');
                     navMenu.classList.toggle('hidden', !isHidden);
                     menuToggle.textContent = isHidden ? '✕' : '☰';
+                    menuToggle.setAttribute('aria-expanded', isHidden);
+                });
+
+                const backToTop = document.getElementById('back-to-top');
+                window.addEventListener('scroll', () => {
+                    backToTop.classList.toggle('hidden', window.scrollY < 300);
+                });
+                backToTop.addEventListener('click', () => {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                });
+
+                const darkModeToggle = document.getElementById('dark-mode-toggle');
+                darkModeToggle.addEventListener('click', toggleDarkMode);
+                if (localStorage.getItem('darkMode') === 'true') {
+                    document.body.classList.add('dark');
+                    darkModeToggle.textContent = '☀️';
+                }
+
+                const searchBtn = document.getElementById('search-btn');
+                const searchInput = document.getElementById('search-input');
+                searchBtn.addEventListener('click', handleSearch);
+                searchInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') handleSearch();
                 });
             } catch (error) {
                 console.error('Initialization error:', error);
+                showLoading(false);
+                showError('Failed to initialize page. Please refresh.');
             }
         });
     </script>
-    <style>
-        @keyframes fadeInUp {
-            from { opacity: 0; transform: translateY(30px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .animate-fade-in-up {
-            animation: fadeInUp 0.6s ease-out;
-        }
-        .faq-answer.active {
-            max-height: 300px;
-            padding: 0 1rem 1.5rem 1rem;
-        }
-        .faq-question.active span {
-            transform: rotate(45deg);
-        }
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #fff1f2;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #d1d5db;
-            border-radius: 6px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #9ca3af;
-        }
-    </style>
 </body>
 </html>

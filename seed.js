@@ -1,286 +1,96 @@
-require('dotenv').config();
 const mongoose = require('mongoose');
+const dotenv = require('dotenv');
+const bcrypt = require('bcrypt');
+const { User, Category, City, Product, FAQ } = require('./schema');
 
-// Define schemas and models
-const categorySchema = new mongoose.Schema({
-  name: String,
-  id: String,
-  backgroundClass: String,
-});
+dotenv.config();
 
-const productSchema = new mongoose.Schema({
-  categoryId: String,
-  name: String,
-  imageUrl: String,
-  currentPrice: Number,
-  originalPrice: Number,
-  rating: Number,
-  ratingCount: Number,
-});
-
-const testimonialSchema = new mongoose.Schema({
-  name: String,
-  avatarUrl: String,
-  text: String,
-  verified: Boolean,
-});
-
-const citySchema = new mongoose.Schema({
-  name: String,
-  imageClass: String,
-});
-
-const faqSchema = new mongoose.Schema({
-  question: String,
-  answer: String,
-});
-
-const userSchema = new mongoose.Schema({
-  email: String,
-  password: String, // Plain text password
-  name: String,
-  createdAt: Date,
-});
-
-const Category = mongoose.model('Category', categorySchema);
-const Product = mongoose.model('Product', productSchema);
-const Testimonial = mongoose.model('Testimonial', testimonialSchema);
-const City = mongoose.model('City', citySchema);
-const Faq = mongoose.model('Faq', faqSchema);
-const User = mongoose.model('User', userSchema);
-
-// MongoDB Atlas Connection
-const atlasConnectionString = process.env.ATLAS_URI;
-
-mongoose.connect(atlasConnectionString, {
+mongoose.connect(process.env.ATLAS_URI, {
   useNewUrlParser: true,
   useUnifiedTopology: true,
-}).then(async () => {
-  console.log('Connected to MongoDB Atlas');
+}).then(() => console.log('Connected to MongoDB Atlas for seeding'))
+  .catch(err => console.error('MongoDB connection error:', err));
 
+const categories = [
+  { id: 'birthday', name: 'Birthday', backgroundClass: 'bg-[url(/images/decoration.jpg)] bg-cover' },
+  { id: 'anniversary', name: 'Anniversary', backgroundClass: 'bg-[url(/images/decoration.jpg)] bg-cover' },
+  { id: 'wedding', name: 'Wedding', backgroundClass: 'bg-[url(/images/decoration.jpg)] bg-cover' },
+  { id: 'baby-shower', name: 'Baby Shower', backgroundClass: 'bg-[url(/images/decoration.jpg)] bg-cover' },
+  { id: 'graduation', name: 'Graduation', backgroundClass: 'bg-[url(/images/decoration.jpg)] bg-cover' },
+  { id: 'festival', name: 'Festival', backgroundClass: 'bg-[url(/images/decoration.jpg)] bg-cover' },
+];
+
+const cities = [
+  { name: 'Mumbai', imageClass: 'bg-[url(/images/mumbai-bg.jpg)] bg-cover' },
+  { name: 'Delhi', imageClass: 'bg-[url(/images/delhi-bg.jpg)] bg-cover' },
+  { name: 'Bangalore', imageClass: 'bg-[url(/images/bangalore-bg.jpg)] bg-cover' },
+  { name: 'Chennai', imageClass: 'bg-[url(/images/chennai-bg.jpg)] bg-cover' },
+  { name: 'Kolkata', imageClass: 'bg-[url(/images/kolkata-bg.jpg)] bg-cover' },
+  { name: 'Hyderabad', imageClass: 'bg-[url(/images/hyderabad-bg.jpg)] bg-cover' },
+];
+
+const products = [
+  { name: 'Birthday Balloons', description: 'Colorful helium balloons', imageUrl: '/images/decoration.jpg', currentPrice: 500, originalPrice: 600, rating: 4.5, ratingCount: 100, categoryId: 'birthday', city: 'Mumbai', stockQuantity: 50 },
+  { name: 'Party Banner', description: 'Customizable birthday banner', imageUrl: '/images/decoration.jpg', currentPrice: 300, originalPrice: 400, rating: 4.2, ratingCount: 80, categoryId: 'birthday', city: 'Delhi', stockQuantity: 30 },
+  { name: 'Cake Toppers', description: 'Personalized cake toppers', imageUrl: '/images/cake-toppers.jpg', currentPrice: 200, originalPrice: 250, rating: 4.0, ratingCount: 60, categoryId: 'birthday', city: 'Bangalore', stockQuantity: 40 },
+  { name: 'Confetti', description: 'Biodegradable confetti', imageUrl: '/images/confetti.jpg', currentPrice: 150, originalPrice: 200, rating: 4.3, ratingCount: 90, categoryId: 'birthday', city: 'Chennai', stockQuantity: 100 },
+  { name: 'Anniversary Banner', description: 'Custom anniversary banner', imageUrl: '/images/anniv-banner.jpg', currentPrice: 350, originalPrice: 450, rating: 4.1, ratingCount: 70, categoryId: 'anniversary', city: 'Chennai', stockQuantity: 20 },
+  { name: 'Rose Petals', description: 'Fresh rose petals', imageUrl: '/images/rose-petals.jpg', currentPrice: 250, originalPrice: 300, rating: 4.6, ratingCount: 120, categoryId: 'anniversary', city: 'Mumbai', stockQuantity: 60 },
+  { name: 'Candle Set', description: 'Romantic candle set', imageUrl: '/images/candle-set.jpg', currentPrice: 400, originalPrice: 500, rating: 4.4, ratingCount: 95, categoryId: 'anniversary', city: 'Delhi', stockQuantity: 30 },
+  { name: 'Photo Frame', description: 'Custom photo frame', imageUrl: '/images/photo-frame.jpg', currentPrice: 600, originalPrice: 750, rating: 4.7, ratingCount: 110, categoryId: 'anniversary', city: 'Kolkata', stockQuantity: 25 },
+  { name: 'Wedding Arch', description: 'Floral wedding arch', imageUrl: '/images/wedding-arch.jpg', currentPrice: 5000, originalPrice: 6000, rating: 4.8, ratingCount: 200, categoryId: 'wedding', city: 'Bangalore', stockQuantity: 10 },
+  { name: 'Table Centerpiece', description: 'Elegant table centerpiece', imageUrl: '/images/centerpiece.jpg', currentPrice: 800, originalPrice: 1000, rating: 4.5, ratingCount: 150, categoryId: 'wedding', city: 'Hyderabad', stockQuantity: 15 },
+  { name: 'Bridal Bouquet', description: 'Custom bridal bouquet', imageUrl: '/images/bridal-bouquet.jpg', currentPrice: 1200, originalPrice: 1500, rating: 4.9, ratingCount: 180, categoryId: 'wedding', city: 'Mumbai', stockQuantity: 12 },
+  { name: 'Garland', description: 'Traditional wedding garland', imageUrl: '/images/garland.jpg', currentPrice: 700, originalPrice: 900, rating: 4.3, ratingCount: 130, categoryId: 'wedding', city: 'Delhi', stockQuantity: 20 },
+  { name: 'Baby Balloon Arch', description: 'Pastel balloon arch', imageUrl: '/images/baby-balloon-arch.jpg', currentPrice: 2000, originalPrice: 2500, rating: 4.6, ratingCount: 140, categoryId: 'baby-shower', city: 'Chennai', stockQuantity: 15 },
+  { name: 'Themed Banner', description: 'Custom baby shower banner', imageUrl: '/images/themed-banner.jpg', currentPrice: 350, originalPrice: 450, rating: 4.2, ratingCount: 90, categoryId: 'baby-shower', city: 'Kolkata', stockQuantity: 25 },
+  { name: 'Diaper Cake', description: 'Decorative diaper cake', imageUrl: '/images/diaper-cake.jpg', currentPrice: 800, originalPrice: 1000, rating: 4.4, ratingCount: 110, categoryId: 'baby-shower', city: 'Mumbai', stockQuantity: 10 },
+  { name: 'Welcome Sign', description: 'Baby shower welcome sign', imageUrl: '/images/welcome-sign.jpg', currentPrice: 400, originalPrice: 500, rating: 4.1, ratingCount: 80, categoryId: 'baby-shower', city: 'Delhi', stockQuantity: 30 },
+  { name: 'Graduation Banner', description: 'Custom graduation banner', imageUrl: '/images/grad-banner.jpg', currentPrice: 350, originalPrice: 450, rating: 4.3, ratingCount: 100, categoryId: 'graduation', city: 'Bangalore', stockQuantity: 20 },
+  { name: 'Cap Decor', description: 'Personalized cap decoration', imageUrl: '/images/cap-decor.jpg', currentPrice: 250, originalPrice: 300, rating: 4.0, ratingCount: 70, categoryId: 'graduation', city: 'Hyderabad', stockQuantity: 25 },
+  { name: 'Photo Booth Props', description: 'Graduation photo booth props', imageUrl: '/images/photo-props.jpg', currentPrice: 300, originalPrice: 400, rating: 4.5, ratingCount: 120, categoryId: 'graduation', city: 'Chennai', stockQuantity: 30 },
+  { name: 'Congrats Balloons', description: 'Congratulatory balloons', imageUrl: '/images/congrats-balloons.jpg', currentPrice: 500, originalPrice: 600, rating: 4.2, ratingCount: 90, categoryId: 'graduation', city: 'Mumbai', stockQuantity: 40 },
+  { name: 'Diwali Lanterns', description: 'Traditional Diwali lanterns', imageUrl: '/images/diwali-lanterns.jpg', currentPrice: 400, originalPrice: 500, rating: 4.6, ratingCount: 150, categoryId: 'festival', city: 'Delhi', stockQuantity: 50 },
+  { name: 'Rangoli Kit', description: 'Colorful rangoli kit', imageUrl: '/images/rangoli-kit.jpg', currentPrice: 200, originalPrice: 250, rating: 4.3, ratingCount: 100, categoryId: 'festival', city: 'Kolkata', stockQuantity: 60 },
+  { name: 'Festive Lights', description: 'Decorative festive lights', imageUrl: '/images/festive-lights.jpg', currentPrice: 600, originalPrice: 750, rating: 4.7, ratingCount: 130, categoryId: 'festival', city: 'Mumbai', stockQuantity: 40 },
+  { name: 'Festival Banner', description: 'Custom festival banner', imageUrl: '/images/festival-banner.jpg', currentPrice: 350, originalPrice: 450, rating: 4.4, ratingCount: 110, categoryId: 'festival', city: 'Chennai', stockQuantity: 30 },
+];
+
+const faqs = [
+  { question: 'What types of events does Evenizers cater to?', answer: 'Evenizers provides decorations for birthdays, anniversaries, weddings, baby showers, graduations, and festivals, with customizable options for each.' },
+  { question: 'How can I place an order?', answer: 'Browse our products, add items to your cart, and proceed to checkout. You’ll need to log in or create an account to complete your order.' },
+  { question: 'Do you offer delivery in my city?', answer: 'We serve multiple cities including Mumbai, Delhi, Bangalore, Chennai, Kolkata, and Hyderabad. Select your city in the search bar to see available products.' },
+  { question: 'Can I customize my decorations?', answer: 'Yes, many of our products can be customized. Contact us after placing your order to discuss specific requirements.' },
+  { question: 'What is your return policy?', answer: 'We accept returns within 7 days of delivery if the product is unused and in original condition. Check our Terms & Conditions for details.' },
+  { question: 'How long does delivery take?', answer: 'Delivery times vary by city but typically take 2-5 business days. You’ll receive tracking details once your order is shipped.' },
+  { question: 'Are your products eco-friendly?', answer: 'We offer eco-friendly options like biodegradable confetti and sustainable materials where possible. Look for eco-friendly tags on product pages.' },
+  { question: 'How do I contact customer support?', answer: 'Reach out via our Contact Us page or email us at support@evenizers.com. We’re available 9 AM to 6 PM IST.' },
+];
+
+async function seed() {
   try {
-    // Clear existing data
-    await Category.deleteMany();
-    await Product.deleteMany();
-    await Testimonial.deleteMany();
-    await City.deleteMany();
-    await Faq.deleteMany();
-    await User.deleteMany();
+    await User.deleteMany({});
+    await Category.deleteMany({});
+    await City.deleteMany({});
+    await Product.deleteMany({});
+    await FAQ.deleteMany({});
 
-    // Seed Categories
-    const categories = [
-      { name: 'Birthday Decoration', id: 'birthday', backgroundClass: 'birthday-bg' },
-      { name: 'Kids Decoration', id: 'kids', backgroundClass: 'kids-bg' },
-      { name: 'Newborn Welcome', id: 'babywelcome', backgroundClass: 'newborn-bg' },
-      { name: 'Anniversary Decoration', id: 'anniversary', backgroundClass: 'anniversary-bg' },
-      { name: 'Baby Shower', id: 'babyshower', backgroundClass: 'baby-shower-bg' },
-      { name: 'First Night', id: 'firstnight', backgroundClass: 'first-night-bg' },
-    ];
+    const hashedPassword = await bcrypt.hash('password123', 10);
+    await User.create([
+      { userId: 'test-user', name: 'Test User', email: 'test@example.com', password: hashedPassword },
+      { userId: 'user2', name: 'Jane Doe', email: 'jane@example.com', password: hashedPassword },
+    ]);
     await Category.insertMany(categories);
-    console.log('Categories seeded');
-
-    // Seed Products
-    const products = [
-      {
-        categoryId: 'birthday',
-        name: 'Ring Setup with Led Lights',
-        imageUrl: 'https://picsum.photos/seed/ring-setup/300/200',
-        currentPrice: 4999,
-        originalPrice: 6999,
-        rating: 4.8,
-        ratingCount: 276,
-      },
-      {
-        categoryId: 'birthday',
-        name: 'Gold Birthday Hall Decoration',
-        imageUrl: 'https://picsum.photos/seed/gold-hall/300/200',
-        currentPrice: 2499,
-        originalPrice: 3999,
-        rating: 4.9,
-        ratingCount: 410,
-      },
-      {
-        categoryId: 'anniversary',
-        name: 'Anniversary Stage Decoration',
-        imageUrl: 'https://picsum.photos/seed/anniversary-stage/300/200',
-        currentPrice: 14999,
-        originalPrice: 19999,
-        rating: 4.5,
-        ratingCount: 74,
-      },
-      {
-        categoryId: 'anniversary',
-        name: 'Anniversary Balloon Room Decoration',
-        imageUrl: 'https://picsum.photos/seed/anniversary-balloon/300/200',
-        currentPrice: 2599,
-        originalPrice: 3599,
-        rating: 4.6,
-        ratingCount: 73,
-      },
-      {
-        categoryId: 'babyshower',
-        name: 'Baby Blue Shower Setup',
-        imageUrl: 'https://picsum.photos/seed/baby-blue/300/200',
-        currentPrice: 3999,
-        originalPrice: 5499,
-        rating: 4.6,
-        ratingCount: 180,
-      },
-      {
-        categoryId: 'babyshower',
-        name: 'Pink Shower Theme',
-        imageUrl: 'https://picsum.photos/seed/pink-shower/300/200',
-        currentPrice: 4499,
-        originalPrice: 6999,
-        rating: 4.7,
-        ratingCount: 220,
-      },
-      {
-        categoryId: 'babywelcome',
-        name: 'Baby Blue Welcome',
-        imageUrl: 'https://picsum.photos/seed/baby-welcome-blue/300/200',
-        currentPrice: 3999,
-        originalPrice: 5499,
-        rating: 4.6,
-        ratingCount: 180,
-      },
-      {
-        categoryId: 'babywelcome',
-        name: 'Pink Welcome Theme',
-        imageUrl: 'https://picsum.photos/seed/baby-welcome-pink/300/200',
-        currentPrice: 4499,
-        originalPrice: 6999,
-        rating: 4.7,
-        ratingCount: 220,
-      },
-      {
-        categoryId: 'kids',
-        name: 'Cartoon Theme Setup',
-        imageUrl: 'https://picsum.photos/seed/cartoon-theme/300/200',
-        currentPrice: 2999,
-        originalPrice: 4499,
-        rating: 4.7,
-        ratingCount: 320,
-      },
-      {
-        categoryId: 'kids',
-        name: 'Superhero Theme',
-        imageUrl: 'https://picsum.photos/seed/superhero/300/200',
-        currentPrice: 3499,
-        originalPrice: 5999,
-        rating: 4.8,
-        ratingCount: 450,
-      },
-      {
-        categoryId: 'firstnight',
-        name: 'Rose Petal Setup',
-        imageUrl: 'https://picsum.photos/seed/rose-petals/300/200',
-        currentPrice: 5999,
-        originalPrice: 7999,
-        rating: 4.8,
-        ratingCount: 150,
-      },
-      {
-        categoryId: 'firstnight',
-        name: 'Candle Light Decor',
-        imageUrl: 'https://picsum.photos/seed/candle-light/300/200',
-        currentPrice: 6499,
-        originalPrice: 8999,
-        rating: 4.9,
-        ratingCount: 180,
-      },
-    ];
-    await Product.insertMany(products);
-    console.log('Products seeded');
-
-    // Seed Testimonials
-    const testimonials = [
-      {
-        name: 'Anjali Garg',
-        avatarUrl: 'https://i.pravatar.cc/50?img=1',
-        text: 'It was a wonderful and polite setup team. They are prepared to deliver decorations according to the client requirements. Loved them. 💚',
-        verified: true,
-      },
-      {
-        name: 'Avinish Gandhi',
-        avatarUrl: 'https://i.pravatar.cc/50?img=2',
-        text: 'I really identify ideas special from them and everyone they built come out looking absolutely fabulous. Professional service and unmatched quality.',
-        verified: true,
-      },
-      {
-        name: 'Sandali Deshpande',
-        avatarUrl: 'https://i.pravatar.cc/50?img=3',
-        text: 'They are amazing job. Have booked me one balloon party and they are done it fantastically. Just awesome is that party was during our pandemic phase but everyone followed so much. Appreciate. 👍',
-        verified: true,
-      },
-      {
-        name: 'Mya Thanlwn',
-        avatarUrl: 'https://i.pravatar.cc/50?img=4',
-        text: 'Thank you for the wonderful session execution would be my recommendation... just at time and did great job with creativity and is the best one for the decoration service in Mumbai...',
-        verified: true,
-      },
-    ];
-    await Testimonial.insertMany(testimonials);
-    console.log('Testimonials seeded');
-
-    // Seed Cities
-    const cities = [
-      { name: 'Delhi', imageClass: 'delhi-img' },
-      { name: 'Mumbai', imageClass: 'mumbai-img' },
-      { name: 'Kolkata', imageClass: 'kolkata-img' },
-      { name: 'Pune', imageClass: 'pune-img' },
-    ];
     await City.insertMany(cities);
-    console.log('Cities seeded');
-
-    // Seed FAQs
-    const faqs = [
-      {
-        question: 'How far in advance should I book my decoration service?',
-        answer: 'We recommend booking at least 7-10 days in advance to ensure availability and proper planning. However, we do accommodate last-minute bookings based on availability.',
-      },
-      {
-        question: 'Do you provide decorations in all listed cities?',
-        answer: 'Yes, we provide decoration services in Delhi, Mumbai, Bangalore, Kolkata, Hyderabad, Pune, and other major cities. Contact us to confirm availability in your area.',
-      },
-      {
-        question: 'Can I customize the decoration according to my preferences?',
-        answer: 'Absolutely! We offer fully customizable decoration services. Share your ideas, color preferences, and theme, and our team will create a personalized setup just for you.',
-      },
-      {
-        question: 'What is included in the decoration package?',
-        answer: 'Our packages typically include balloons, banners, lighting, setup, and cleanup. Specific inclusions vary by package. Contact us for detailed information about your chosen decoration.',
-      },
-      {
-        question: 'How long does the setup take?',
-        answer: 'Setup time varies depending on the complexity of the decoration. Simple setups take 1-2 hours, while elaborate decorations may take 3-4 hours. We\'ll provide an estimated timeline when you book.',
-      },
-      {
-        question: 'Do you offer cleanup services after the event?',
-        answer: 'Yes, cleanup is included in all our decoration packages. Our team will return to remove all decorations and leave your space clean and tidy.',
-      },
-    ];
-    await Faq.insertMany(faqs);
-    console.log('FAQs seeded');
-
-    // Seed Users
-    const users = [
-      {
-        email: 'test@example.com',
-        password: 'password123', // Plain text password
-        name: 'Test User',
-        createdAt: new Date(),
-      },
-    ];
-    await User.insertMany(users);
-    console.log('Users seeded');
+    await Product.insertMany(products);
+    await FAQ.insertMany(faqs);
 
     console.log('Database seeded successfully');
-    mongoose.connection.close();
   } catch (error) {
     console.error('Error seeding database:', error);
+  } finally {
     mongoose.connection.close();
   }
-}).catch(err => {
-  console.error('MongoDB Atlas connection error:', err);
-});
+}
+
+seed();
