@@ -181,9 +181,11 @@
     </footer>
 
     <script>
+        const API_BASE_URL = 'https://eveniserstask.onrender.com';
+
         async function fetchData(url, options = {}) {
             try {
-                const response = await fetch(url, options);
+                const response = await fetch(`${API_BASE_URL}${url}`, options);
                 if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
                 return await response.json();
             } catch (error) {
@@ -214,7 +216,7 @@
 
         async function loadCategories() {
             showLoading(true);
-            const categories = await fetchData('http://localhost:3000/api/categories');
+            const categories = await fetchData('/api/categories');
             showLoading(false);
             if (!categories) {
                 showError('Failed to load categories. Please try again.');
@@ -232,7 +234,7 @@
 
         async function loadCities() {
             showLoading(true);
-            const cities = await fetchData('http://localhost:3000/api/cities');
+            const cities = await fetchData('/api/cities');
             showLoading(false);
             if (!cities) {
                 showError('Failed to load cities. Please try again.');
@@ -250,7 +252,7 @@
 
         async function updateCartCount() {
             const userId = localStorage.getItem('userId') || 'test-user';
-            const cart = await fetchData(`http://localhost:3000/api/cart?userId=${userId}`);
+            const cart = await fetchData(`/api/cart?userId=${userId}`);
             if (cart) {
                 const count = cart.items.reduce((sum, item) => sum + item.quantity, 0);
                 document.getElementById('cart-count').textContent = count;
@@ -287,7 +289,7 @@
                 return;
             }
             showLoading(true);
-            const data = await fetchData('http://localhost:3000/api/auth/signup', {
+            const data = await fetchData('/api/auth/signup', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ name, email, password }),
@@ -318,7 +320,7 @@
                 return;
             }
             showLoading(true);
-            const data = await fetchData('http://localhost:3000/api/auth/login', {
+            const data = await fetchData('/api/auth/login', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ email, password }),

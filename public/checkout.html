@@ -213,9 +213,11 @@
     </button>
 
     <script>
+        const API_BASE_URL = 'https://eveniserstask.onrender.com';
+
         async function fetchData(url, options = {}) {
             try {
-                const response = await fetch(url, options);
+                const response = await fetch(`${API_BASE_URL}${url}`, options);
                 if (!response.ok) throw new Error('Network response was not ok');
                 return await response.json();
             } catch (error) {
@@ -245,7 +247,7 @@
 
         async function loadCategories() {
             showLoading(true);
-            const categories = await fetchData('http://localhost:3000/api/categories');
+            const categories = await fetchData('/api/categories');
             showLoading(false);
             if (!categories) {
                 showError('Failed to load categories. Please try again.');
@@ -265,7 +267,7 @@
 
         async function loadCities() {
             showLoading(true);
-            const cities = await fetchData('http://localhost:3000/api/cities');
+            const cities = await fetchData('/api/cities');
             showLoading(false);
             if (!cities) {
                 showError('Failed to load cities. Please try again.');
@@ -286,7 +288,7 @@
         async function loadCart() {
             const userId = localStorage.getItem('userId') || 'test-user';
             showLoading(true);
-            const cart = await fetchData(`http://localhost:3000/api/cart?userId=${userId}`);
+            const cart = await fetchData(`/api/cart?userId=${userId}`);
             showLoading(false);
             if (!cart) {
                 showError('Failed to load cart. Please try again.');
@@ -334,7 +336,7 @@
             const userId = localStorage.getItem('userId') || 'test-user';
             showLoading(true);
             try {
-                const response = await fetch('http://localhost:3000/api/cart/remove', {
+                const response = await fetch(`${API_BASE_URL}/api/cart/remove`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ userId, productId }),
@@ -368,13 +370,13 @@
             }
             showLoading(true);
             try {
-                const cart = await fetchData(`http://localhost:3000/api/cart?userId=${userId}`);
+                const cart = await fetchData(`/api/cart?userId=${userId}`);
                 if (!cart || !cart.items || cart.items.length === 0) {
                     showLoading(false);
                     showToast('Your cart is empty', 'error');
                     return;
                 }
-                const response = await fetch('http://localhost:3000/api/orders', {
+                const response = await fetch(`${API_BASE_URL}/api/orders`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
@@ -410,7 +412,7 @@
 
         async function updateCartCount() {
             const userId = localStorage.getItem('userId') || 'test-user';
-            const cart = await fetchData(`http://localhost:3000/api/cart?userId=${userId}`);
+            const cart = await fetchData(`/api/cart?userId=${userId}`);
             if (cart) {
                 const count = cart.items.reduce((sum, item) => sum + item.quantity, 0);
                 document.getElementById('cart-count').textContent = count;

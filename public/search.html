@@ -211,9 +211,11 @@
     </button>
 
     <script>
+        const API_BASE_URL = 'https://eveniserstask.onrender.com';
+
         async function fetchData(url, options = {}) {
             try {
-                const response = await fetch(url, options);
+                const response = await fetch(`${API_BASE_URL}${url}`, options);
                 if (!response.ok) throw new Error('Network response was not ok');
                 return await response.json();
             } catch (error) {
@@ -243,7 +245,7 @@
 
         async function loadCategories() {
             showLoading(true);
-            const categories = await fetchData('http://localhost:3000/api/categories');
+            const categories = await fetchData('/api/categories');
             showLoading(false);
             if (!categories) {
                 showError('Failed to load categories. Please try again.');
@@ -263,7 +265,7 @@
 
         async function loadCities() {
             showLoading(true);
-            const cities = await fetchData('http://localhost:3000/api/cities');
+            const cities = await fetchData('/api/cities');
             showLoading(false);
             if (!cities) {
                 showError('Failed to load cities. Please try again.');
@@ -302,7 +304,7 @@
             const ratingFilter = document.getElementById('rating-filter').value;
             const sortBy = document.getElementById('sort-by').value;
 
-            let products = await fetchData(`http://localhost:3000/api/search?q=${encodeURIComponent(query)}&city=${encodeURIComponent(city)}`);
+            let products = await fetchData(`/api/search?q=${encodeURIComponent(query)}&city=${encodeURIComponent(city)}`);
             showLoading(false);
             if (!products) {
                 showError('Failed to load search results. Please try again.');
@@ -377,7 +379,7 @@
                 recentlyViewedGrid.innerHTML = '<p class="text-text-secondary text-center col-span-2">No recently viewed products.</p>';
                 return;
             }
-            const products = await Promise.all(recentlyViewed.slice(0, 8).map(id => fetchData(`http://localhost:3000/api/products/id/${id}`)));
+            const products = await Promise.all(recentlyViewed.slice(0, 8).map(id => fetchData(`/api/products/id/${id}`)));
             recentlyViewedGrid.innerHTML = products.filter(p => p).map(product => `
                 <div class="bg-surface rounded-[24px] shadow-md border border-border hover:border-primary-light hover:shadow-xl hover:-translate-y-2 transition-all animate-scale-up">
                     <a href="product.html?id=${product._id}">
@@ -408,7 +410,7 @@
             }
             showLoading(true);
             try {
-                const response = await fetch('http://localhost:3000/api/cart/add', {
+                const response = await fetch(`${API_BASE_URL}/api/cart/add`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ userId, productId, quantity: 1 }),
@@ -438,7 +440,7 @@
         async function updateCartCount() {
             const userId = localStorage.getItem('userId');
             if (!userId) return;
-            const cart = await fetchData(`http://localhost:3000/api/cart?userId=${userId}`);
+            const cart = await fetchData(`/api/cart?userId=${userId}`);
             if (cart) {
                 const count = cart.items.reduce((sum, item) => sum + item.quantity, 0);
                 document.getElementById('cart-count').textContent = count;
