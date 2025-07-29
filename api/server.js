@@ -2,31 +2,40 @@ const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
 const path = require('path');
-const dotenv = require('dotenv');
+const dotenv = require('dotenv'); // Keep for local development
 const bcrypt = require('bcrypt');
 const { v4: uuidv4 } = require('uuid');
-const { User, Category, City, Product, Cart, Order, FAQ } = require('./schema');
+// Path is correct for schema.js being in the parent directory of 'api'
+const { User, Category, City, Product, Cart, Order, FAQ } = require('../schema');
 
-// Load .env variables
+// Load .env variables for local development (Render injects them directly)
 dotenv.config();
 
 const app = express();
+// Render will provide process.env.PORT when deployed
 const PORT = process.env.PORT || 3000;
 
 app.use(cors());
 app.use(express.json());
 
-// 🔥 Serve static files (HTML, CSS, JS) from the public/ folder
-app.use(express.static(path.join(__dirname, 'public')));
+// 🔥 REMOVE THIS LINE:
+// app.use(express.static(path.join(__dirname, 'public')));
+// This line is no longer needed because:
+// 1. Your 'public' folder is now at the root level of your project.
+// 2. You will deploy your 'public' folder as a separate 'Static Site' service on Render.
+//    The backend (this server.js) will only handle API requests.
 
 // ✅ MongoDB Atlas connection
 mongoose.connect(process.env.ATLAS_URI, {
   useNewUrlParser: true,
   useUnifiedTopology: true,
+  // Consider adding connection pooling options for production if needed
+  // poolSize: 10, // Example: Set max pool size if you expect high concurrent connections
 }).then(() => console.log('Connected to MongoDB Atlas'))
   .catch(err => console.error('MongoDB connection error:', err));
 
 // ----------------- API Routes -----------------
+// (All your existing API routes go here - they are perfect as is)
 
 // Signup
 app.post('/api/auth/signup', async (req, res) => {
